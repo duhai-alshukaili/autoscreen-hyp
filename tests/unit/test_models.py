@@ -17,24 +17,24 @@ from autoscreen.models import (
     ReadingRole,
     ReadingRoute,
     ReadOutcome,
+    ReadValue,
     Route,
     RuleResult,
     RuleStatus,
     Severity,
     SourceFile,
 )
+from tests.unit.page_values import degree as page_degree
+from tests.unit.page_values import page_values, value
 
 
 def empty_values(**kw: object) -> dict[str, Any]:
     """A page on which nothing was found: every key present, every value null or empty."""
-    data: dict[str, Any] = {name: None for name in PageValues.model_fields}
-    data.update(doc_type="UNKNOWN", other_id_numbers=[], mrz_lines=[], degrees=[])
-    data.update(kw)
-    return data
+    return page_values(doc_type="UNKNOWN", **kw)
 
 
 def degree(**kw: object) -> dict[str, Any]:
-    return {name: None for name in DegreeReading.model_fields} | kw
+    return page_degree(None) | kw
 
 
 def reading(**kw: object) -> PageReading:
@@ -124,6 +124,18 @@ def test_json_schema_requires_every_key() -> None:
 def test_raw_values_are_text() -> None:
     with pytest.raises(ValidationError):
         DegreeReading.model_validate(degree(gpa={"raw": 3.42, "label": None}))
+
+
+def test_a_value_is_always_an_object_and_its_raw_may_be_null() -> None:
+    """gemma4 answered null for nearly every value when the whole object could be null."""
+    assert ReadValue.model_validate(value()).raw is None
+    for data in (empty_values(nationality=None), empty_values(degrees=[degree(gpa=None)])):
+        with pytest.raises(ValidationError):
+            PageValues.model_validate(data)
+    schema = PageValues.model_json_schema()
+    for part in [schema, *schema["$defs"].values()]:
+        for prop in part.get("properties", {}).values():
+            assert {"$ref": "#/$defs/ReadValue"} not in prop.get("anyOf", [])
 
 
 def test_page_can_list_two_degrees() -> None:

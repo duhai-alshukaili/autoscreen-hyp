@@ -7,6 +7,7 @@ One module, `src/autoscreen/llm/client.py`, is the only code that talks to Ollam
 - Native Ollama endpoint `POST {base_url}/api/chat`, with images as base64 strings in the message's `images` list. `base_url` comes from `config/settings.yaml` (default `http://192.168.0.161:11434`).
 - For `read_fields`, `format` is the JSON schema from `Model.model_json_schema()`. Include the same schema in the prompt text, as the Ollama documentation suggests. For `read_text`, send no `format`.
 - `stream: false`; options `temperature: 0`, fixed `seed`, explicit `num_ctx` (default 8192, sized for the 8 GB GPU) and `num_predict`. Never rely on the server's default context, which can be as low as 4,096 tokens and may cut off a page image.
+- Send `truncate: false` and `shift: false`. Without them, Ollama 0.40.16 dropped more than half of a text that did not fit `num_ctx` and answered as if it had read all of it. With them it refuses the request, which becomes a model error.
 - Read `/api/show` once per model. Stop with a clear message if a reader or the transcriber lacks the `vision` capability. If a model lists the `thinking` capability, send `think: false`. Check `/api/version` at startup and stop with a clear message below 0.34.1: earlier versions used a fixed, small image budget for Gemma 4, which makes small text unreadable, and versions before 0.31.2 could ignore the schema when thinking was off.
 - Do not send requests through a system HTTP proxy. The server is on the local network.
 
@@ -28,13 +29,13 @@ Each is a typed result that reaches the issues list, never an empty value:
 
 For the transcriber, `read_text` returns a cut-off or empty answer as a failure without retrying. The caller holds the page and makes the native-size retry. The text of a failure names fields and codes, never values from the page.
 
-A field in a `READ_FAILED` page is unknown. It is not the same as "the page does not show this field", which the model reports as `null`.
+A field in a `READ_FAILED` page is unknown. It is not the same as "the page does not show this field", which the model reports as a null `raw`.
 
 ## Cache and reproducibility
 
 Temperature 0 and a fixed seed reduce variation but do not guarantee identical output across GPUs, Ollama versions or model updates. Reproducibility therefore rests on the cache:
 
-- Store every raw response under `.cache/llm/`, keyed by a hash of: image bytes or input text, model digest (from `/api/tags`), prompt text, schema, options and attempt number. Without the attempt number, a retry would get the first bad answer back.
+- Store every raw response under `.cache/llm/`, keyed by a hash of: image bytes or input text, model digest (from `/api/tags`), prompt text, schema, options, the truncation settings and attempt number. Without the attempt number, a retry would get the first bad answer back.
 - Cut-off answers and answers that ignore the schema are stored too, so a rerun fails in the same way. HTTP errors and timeouts are not stored, so a rerun asks again.
 - Rerunning with a warm cache must give identical results and make no model calls. The startup checks still contact the server, because the key needs the model digests.
 - Record the model names, digests, Ollama version and prompt versions in the run manifest.

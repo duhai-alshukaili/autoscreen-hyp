@@ -43,6 +43,14 @@ Two applicant folders with the same application number both get a blocking issue
 
 Page images are kept in `.cache/pages/<file SHA-256>/<hash of the image settings>/`. A rerun reuses finished pages.
 
+## The page at its own size
+
+Step 1.4 of `01-first-reading.md` retries a bad transcription at the image's native size. Stage 0 draws that copy only when it is asked for, turned like the cached copies, and does not store it.
+
+- For a picture, the native size is its own size in pixels. For a PDF page, it is the size of the scan, meaning an embedded picture that covers at least half of the page.
+- The copy is limited to `image.transcriber_retry_max_pixels` (3,500,000), because a larger page and its answer do not fit in `num_ctx`.
+- There is no native copy when a PDF page is not one scanned picture, or when the transcriber's copy already has that size.
+
 ## Output per page
 
 `PageImage`: file id, page number, PNG paths in the cache, pixel size, source pixel size, rotation applied, orientation confidence, flags, `text_layer` (may be empty).

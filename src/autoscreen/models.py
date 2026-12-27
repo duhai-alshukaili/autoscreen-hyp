@@ -286,60 +286,64 @@ class ReadFailure(AutoScreenModel):
 # Stages 1 and 2: the page schema both readers fill in
 #
 # No field here has a default. A key the model leaves out must fail validation, because an
-# omitted key is not the same as "the page does not show this", which the model states as null.
+# omitted key is not the same as "the page does not show this", which the model states as a null
+# raw.
 # ---------------------------------------------------------------------------
 
 
 class ReadValue(AutoScreenModel):
-    raw: str  # exactly as printed, numbers included
+    """Always an object, also when nothing is printed. When the whole object could be null, gemma4
+    answered null for nearly every value (docs/specs/01-first-reading.md, step 1.1)."""
+
+    raw: str | None  # exactly as printed, numbers included; None: not on the page
     label: str | None  # the printed label beside it
 
 
 class DegreeReading(AutoScreenModel):
     degree_level: DegreeLevel | None
-    degree_title: ReadValue | None
-    major: ReadValue | None
-    institution: ReadValue | None
-    institution_country: ReadValue | None
-    award_date: ReadValue | None
-    gpa: ReadValue | None
-    gpa_scale: ReadValue | None
-    classification: ReadValue | None
+    degree_title: ReadValue
+    major: ReadValue
+    institution: ReadValue
+    institution_country: ReadValue
+    award_date: ReadValue
+    gpa: ReadValue
+    gpa_scale: ReadValue
+    classification: ReadValue
 
 
 class EnglishTestReading(AutoScreenModel):
-    name: ReadValue | None
-    overall: ReadValue | None
-    listening: ReadValue | None
-    reading: ReadValue | None
-    writing: ReadValue | None
-    speaking: ReadValue | None
-    test_date: ReadValue | None
-    module: ReadValue | None
-    is_ukvi: ReadValue | None  # the printed UKVI wording; null when none is printed
+    name: ReadValue
+    overall: ReadValue
+    listening: ReadValue
+    reading: ReadValue
+    writing: ReadValue
+    speaking: ReadValue
+    test_date: ReadValue
+    module: ReadValue
+    is_ukvi: ReadValue  # the printed UKVI wording; raw is null when none is printed
 
 
 class EquivalencyReading(AutoScreenModel):
-    decision_date: ReadValue | None
-    decision_reference: ReadValue | None
+    decision_date: ReadValue
+    decision_reference: ReadValue
 
 
 class EmploymentReading(AutoScreenModel):
-    current_employer: ReadValue | None
-    current_position: ReadValue | None
-    branch: ReadValue | None
+    current_employer: ReadValue
+    current_position: ReadValue
+    branch: ReadValue
 
 
 class PageValues(AutoScreenModel):
     """What one reader found on one page. Its JSON schema is sent to the model."""
 
     doc_type: PageType
-    holder_name_en: ReadValue | None
-    holder_name_ar: ReadValue | None
-    civil_id_number: ReadValue | None
+    holder_name_en: ReadValue
+    holder_name_ar: ReadValue
+    civil_id_number: ReadValue
     other_id_numbers: tuple[ReadValue, ...]
-    date_of_birth: ReadValue | None
-    nationality: ReadValue | None
+    date_of_birth: ReadValue
+    nationality: ReadValue
     mrz_lines: tuple[str, ...]
     degrees: tuple[DegreeReading, ...]
     english_test: EnglishTestReading | None

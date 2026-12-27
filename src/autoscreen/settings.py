@@ -63,6 +63,7 @@ class ModelSettings(AutoScreenModel):
 class ArabicRouteSettings(AutoScreenModel):
     trigger_fields: tuple[DegreeField, ...] = Field(min_length=1)
     first_reader_can_veto: bool
+    loop_repeats: int = Field(ge=2)
 
 
 class OrientationSettings(AutoScreenModel):
@@ -72,6 +73,7 @@ class OrientationSettings(AutoScreenModel):
 class ImageSettings(AutoScreenModel):
     reader_long_edge_px: int = Field(ge=1)
     transcriber_pixels: int = Field(ge=1)
+    transcriber_retry_max_pixels: int = Field(ge=1)
     small_source_px: int = Field(ge=1)
     retry_long_edge_px: int = Field(ge=1)
 

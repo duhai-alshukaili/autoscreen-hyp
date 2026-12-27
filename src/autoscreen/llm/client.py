@@ -234,6 +234,10 @@ class OllamaClient:
             "stream": False,
             "options": options,
             "keep_alive": self._cfg.keep_alive,
+            # Otherwise the server drops part of a request that does not fit num_ctx, and answers
+            # as if it had read all of it. With this it refuses the request.
+            "truncate": False,
+            "shift": False,
         }
         if schema is not None:
             body["format"] = schema
@@ -248,6 +252,8 @@ class OllamaClient:
                 "schema": schema,
                 "options": options,
                 "think": body.get("think"),
+                "truncate": body["truncate"],
+                "shift": body["shift"],
                 "attempt": attempt,  # otherwise a retry would get the first bad answer back
             }
         )

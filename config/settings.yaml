@@ -22,6 +22,7 @@ arabic_route:
   trigger_fields: [degree_title, major, institution, award_date]
   # If true, a differing first reading blocks HIGH on Arabic pages. See 03-cross-check.md, step 3.5.
   first_reader_can_veto: false
+  loop_repeats: 8                        # a phrase this often in a row means the transcription is looping
 
 orientation:
   tesseract_min_confidence: 1.0          # below this, leave the page as it is and flag orientation_unsure
@@ -29,6 +30,7 @@ orientation:
 image:
   reader_long_edge_px: 2000
   transcriber_pixels: 2400000            # page size the OCR model was trained on, per its model card
+  transcriber_retry_max_pixels: 3500000  # limit for the one retry at the page's own size; more does not fit num_ctx
   small_source_px: 700                   # below this, the page is flagged low_resolution
   retry_long_edge_px: 1400               # one retry at this size when a reader's answer is cut off
 

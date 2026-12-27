@@ -6,6 +6,7 @@ Spec: docs/specs/00-pages-and-images.md, steps 0.4 to 0.6. The cache holds appli
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import logging
 import os
@@ -22,7 +23,7 @@ from autoscreen.ingest.render import FileProblem, PdfSource, Rendered, open_sour
 from autoscreen.models import AutoScreenModel, PageImage, PngPaths, SourceFile
 from autoscreen.settings import Settings
 
-__all__ = ["FileRender", "PdfSource", "render_file"]
+__all__ = ["FileRender", "PdfSource", "native_copy", "render_file"]
 
 log = logging.getLogger(__name__)
 
@@ -166,6 +167,31 @@ def _finish_page(
     )
     _write(folder / f"{stem}.json", page.to_json())
     return page
+
+
+def native_copy(
+    sf: SourceFile, path: Path, page: PageImage, settings: Settings, cache_root: Path
+) -> bytes | None:
+    """One page as an upright PNG at the scan's own size, for the transcriber's retry.
+
+    None when there is no such size, or when the transcriber's copy already has it.
+    """
+    try:
+        with open_source(path, sf.real_format) as source:
+            img = source.render_native(page.page, settings.image.transcriber_retry_max_pixels)
+    except (FileProblem, RuntimeError, ValueError, OSError) as error:
+        log.warning("%s page %d: %s", sf.file_id, page.page, type(error).__name__)
+        return None
+    if img is None:
+        return None
+    if page.rotation:
+        img = img.rotate(-page.rotation, expand=True)  # Pillow turns counterclockwise
+    with Image.open(cache_root / page.png_paths.transcriber) as seen:
+        if seen.size == img.size:
+            return None
+    out = io.BytesIO()
+    img.save(out, "PNG")
+    return out.getvalue()
 
 
 def _load_record(folder: Path) -> _FileRecord | None:

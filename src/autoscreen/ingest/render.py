@@ -15,6 +15,7 @@ from PIL import Image, ImageOps
 from autoscreen.settings import ImageSettings
 
 LOW_RESOLUTION = "low_resolution"
+SCAN_MIN_SHARE = 0.5  # a picture covering this much of a PDF page is the scan, not a logo
 
 _mupdf: Any = pymupdf  # its functions carry no type hints
 _mupdf.TOOLS.mupdf_display_errors(False)  # damaged files are reported as issues instead
@@ -50,6 +51,7 @@ class PageSource(Protocol):
     flags: tuple[str, ...]
 
     def render(self, number: int, cfg: ImageSettings) -> Rendered: ...
+    def render_native(self, number: int, max_pixels: int) -> Image.Image | None: ...
     def __enter__(self) -> Self: ...
     def __exit__(self, *exc: object) -> None: ...
 
@@ -60,6 +62,10 @@ def _zooms(width: float, height: float, small: bool, cfg: ImageSettings) -> tupl
     transcriber = (cfg.transcriber_pixels / (width * height)) ** 0.5
     # Only the readers' copy of a small picture is enlarged.
     return reader, min(transcriber, 1.0) if small else transcriber
+
+
+def _capped(zoom: float, width: float, height: float, max_pixels: int) -> float:
+    return min(zoom, (max_pixels / (width * height)) ** 0.5)
 
 
 class PdfSource:
@@ -105,6 +111,17 @@ class PdfSource:
             words=words,
         )
 
+    def render_native(self, number: int, max_pixels: int) -> Image.Image | None:
+        """The page at the size of its scan. None for a page that is not one scanned picture."""
+        page = self._doc.load_page(number - 1)
+        width, height = page.rect.width, page.rect.height
+        for info in page.get_image_info():
+            x0, y0, x1, y1 = info["bbox"]
+            if (x1 - x0) * (y1 - y0) >= SCAN_MIN_SHARE * width * height:
+                zoom = max(info["width"], info["height"]) / max(x1 - x0, y1 - y0)
+                return self._draw(page, _capped(zoom, width, height, max_pixels))
+        return None
+
     @staticmethod
     def _draw(page: Any, zoom: float) -> Image.Image:
         pix = page.get_pixmap(
@@ -145,6 +162,9 @@ class PictureSource:
             source_size=(width, height),
             flags=(LOW_RESOLUTION,) if small else (),
         )
+
+    def render_native(self, number: int, max_pixels: int) -> Image.Image | None:
+        return self._scale(_capped(1.0, *self._img.size, max_pixels))
 
     def _scale(self, zoom: float) -> Image.Image:
         width, height = self._img.size

@@ -2,6 +2,7 @@
 
 import json
 import threading
+from collections.abc import Callable
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Self
 
@@ -12,7 +13,10 @@ def answer(content: str, done_reason: str = "stop") -> tuple[int, Any]:
 
 
 class FakeOllama:
-    """``replies`` are served to /api/chat in order. "drop" closes the connection."""
+    """``replies`` are served to /api/chat in order. "drop" closes the connection.
+
+    With ``brain`` set, it makes each reply from the request instead.
+    """
 
     def __init__(self) -> None:
         self.version = "0.34.1"
@@ -23,6 +27,7 @@ class FakeOllama:
         }
         self.tag_extra: dict[str, dict[str, Any]] = {}
         self.replies: list[Any] = []
+        self.brain: Callable[[dict[str, Any]], Any] | None = None
         self.chats: list[dict[str, Any]] = []
         self.paths: list[str] = []
         self.delay = threading.Event()
@@ -44,6 +49,8 @@ class FakeOllama:
                 "capabilities": self.capabilities[name if ":" in name else f"{name}:latest"]
             }
         self.chats.append(body)
+        if self.brain is not None:
+            return self.brain(body)
         return self.replies.pop(0)
 
     def __enter__(self) -> Self:

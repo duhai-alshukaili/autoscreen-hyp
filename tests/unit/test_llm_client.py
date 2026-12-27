@@ -425,3 +425,13 @@ def test_prompt_without_header_refused(tmp_path: Path) -> None:
     (tmp_path / "p.md").write_text("Read.\n", encoding="utf-8")
     with pytest.raises(ValueError, match="id and version"):
         load_reading_prompt("p.md", Tiny, tmp_path)
+
+
+def test_a_request_that_does_not_fit_is_refused_and_never_shortened(
+    client: OllamaClient, fake: FakeOllama
+) -> None:
+    # Checked on Ollama 0.40.16: without truncate=false it answered from 4,099 of 11,228 tokens.
+    fake.replies = [(400, {"error": "exceeds the available context size"})] * 2
+    got = client.read_fields(PROMPT, Tiny, model=GEMMA)
+    assert isinstance(got, ReadFailure) and got.kind is FailureKind.MODEL_ERROR
+    assert all(c["truncate"] is False and c["shift"] is False for c in fake.chats)

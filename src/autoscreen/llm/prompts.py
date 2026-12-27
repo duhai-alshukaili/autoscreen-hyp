@@ -39,3 +39,12 @@ def load_reading_prompt(name: str, schema: type[BaseModel], folder: Path) -> Pro
     schema_text = json.dumps(schema.model_json_schema(), ensure_ascii=False, separators=(",", ":"))
     text = f"{body.strip()}\n\n{rules.strip()}\n\nAnswer with JSON that follows this schema:\n"
     return Prompt(header["id"], header["version"], text + schema_text)
+
+
+def with_page_text(prompt: Prompt, page_text: str) -> Prompt:
+    """Add the text of a page. The markers depend on the text, so no page can fake its own end."""
+    mark = hashlib.sha256(page_text.encode("utf-8")).hexdigest()[:12]
+    text = (
+        f"{prompt.text}\n\n<<<PAGE TEXT {mark}>>>\n{page_text.strip()}\n<<<END PAGE TEXT {mark}>>>"
+    )
+    return Prompt(prompt.id, prompt.version, text)

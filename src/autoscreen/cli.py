@@ -6,13 +6,24 @@ never personal data.
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 from typing import Annotated, NoReturn
 
 import typer
+from pydantic import ValidationError
 
+from autoscreen.evaluate.report import summary, write_cells
+from autoscreen.evaluate.score import score
+from autoscreen.evaluate.truth import TruthProblem, load_truth
+from autoscreen.ingest.loose import InputProblem
+from autoscreen.ingest.orient import OrientationToolError
+from autoscreen.llm.client import OllamaSetupError, ServerUnreachable
 from autoscreen.models import Route
-from autoscreen.settings import DEFAULT_SETTINGS_PATH
+from autoscreen.read.common import ReadingPrompts
+from autoscreen.read.run import read_files
+from autoscreen.read.table import load_rows, write_rows
+from autoscreen.settings import DEFAULT_SETTINGS_PATH, Settings, load_settings
 
 app = typer.Typer(
     name="autoscreen",
@@ -39,6 +50,11 @@ def _not_implemented(phase: int) -> NoReturn:
     raise typer.Exit(code=NOT_IMPLEMENTED_EXIT)
 
 
+def _stop(message: str) -> NoReturn:
+    typer.echo(message, err=True)
+    raise typer.Exit(code=1)
+
+
 @app.command()
 def inventory(
     route: RouteOpt,
@@ -53,19 +69,44 @@ def inventory(
 
 @app.command()
 def read(
-    input: InputOpt,
+    input: Annotated[
+        list[Path], typer.Option("--input", help="Folder or file to read; may be repeated.")
+    ],
     out: Annotated[Path, typer.Option("--out", help="Readings CSV to write.")],
     arabic_field_reader: Annotated[
         str | None,
         typer.Option("--arabic-field-reader", help="Model that picks fields on Arabic pages."),
     ] = None,
     only_arabic: Annotated[
-        bool, typer.Option("--only-arabic", help="Read only pages that take the Arabic route.")
+        bool, typer.Option("--only-arabic", help="Write only pages that take the Arabic route.")
     ] = False,
     settings: SettingsOpt = DEFAULT_SETTINGS_PATH,
 ) -> None:
     """Stages 0 to 2 only: write both readings of every page to a CSV."""
-    _not_implemented(3)
+    if out.exists():
+        _stop("The --out file already exists. Choose another name.")
+    if not out.absolute().parent.is_dir():
+        _stop("The folder for --out does not exist.")
+    cfg = load_settings(settings)
+    if arabic_field_reader is not None:
+        data = cfg.model_dump()
+        data["models"]["arabic_field_reader"] = arabic_field_reader
+        try:
+            cfg = Settings.model_validate(data)
+        except ValidationError as error:
+            _stop(f"--arabic-field-reader: {error.errors()[0]['msg']}")
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    try:
+        run = read_files(input, cfg, Path(cfg.paths.cache), ReadingPrompts.load(), only_arabic)
+    except ServerUnreachable as error:
+        _stop(f"{error}. Finished pages are kept; run the same command again to continue.")
+    except (InputProblem, OllamaSetupError, OrientationToolError) as error:
+        _stop(str(error))
+    write_rows(out, run.rows)
+    for name, count in run.counts.items():
+        typer.echo(f"{count:>6}  {name}")
+    typer.echo("Readings written. The file holds applicant data.")
 
 
 @app.command()
@@ -96,8 +137,17 @@ def evaluate(
         list[Path], typer.Option("--truth", help="Reference values CSV; may be repeated.")
     ],
 ) -> None:
-    """Score a run or a readings file against reference values."""
-    _not_implemented(3)
+    """Score a run or a readings file against reference values. Shows counts only."""
+    if run.is_dir():
+        _not_implemented(6)
+    try:
+        result = score(load_rows(run), load_truth(truth))
+    except (TruthProblem, ValueError, OSError) as error:
+        _stop(f"Cannot score: {error}")
+    typer.echo(summary(result))
+    details = run.with_name(f"{run.stem}_scored.csv")
+    write_cells(details, result)
+    typer.echo(f"\nValues and places are in {details.name}, beside the readings: applicant data.")
 
 
 @app.command("check-config")

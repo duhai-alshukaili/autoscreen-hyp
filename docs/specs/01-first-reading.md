@@ -19,7 +19,7 @@ One call per page, with the same schema for every page. The first and second rea
 - `equivalency`: `decision_date`, `decision_reference`
 - `employment`: `current_employer`, `current_position`, `branch`
 
-Each value is an object with `raw` (as printed) and `label` (the printed label beside it, or null). Do not ask for a confidence number.
+Each value is **always** an object with `raw` (as printed, or null if the page does not show it) and `label` (the printed label beside it, or null). The object itself is never null: when it could be, `gemma4:e2b` answered null for nearly every value on the made-up pages, though it filled the same fields with this shape. `english_test`, `equivalency` and `employment` are null when the page has no such part. Do not ask for a confidence number.
 
 The trials used a flat schema that held one degree per page. The list of degrees is new, so the checkpoint in SETUP.md must confirm that both models follow it.
 
@@ -36,11 +36,15 @@ Text-layer pages and ID cards do not take this route.
 ## Step 1.4: The Arabic route
 
 1. **Transcribe** the page image with `arabic_transcriber` and the prompt in `config/prompts/transcribe.txt`. The model was tuned on that wording, so do not change it. Use `temperature: 0`, `repeat_penalty: 1.0`, `think: false`, and no JSON schema. Remove an empty `<think></think>` block if there is one.
-2. **Check the transcription.** If it was cut off (`done_reason` is `length`), is empty, or repeats a phrase eight or more times in a row, retry once at the image's native size. If it fails again, the page is `READ_FAILED` for this reading. It is never treated as "nothing printed".
+2. **Check the transcription.** If it was cut off (`done_reason` is `length`), is empty, or repeats a phrase eight or more times in a row, retry once at the image's native size. If it fails again, the page is `READ_FAILED` for this reading. It is never treated as "nothing printed", and the image reading does not take its place.
+   - A repeated phrase counts only if it contains a letter, because dotted lines and columns of numbers are normal on forms. The limit is `arabic_route.loop_repeats`.
+   - If there is no other native size (see `00-pages-and-images.md`), the page fails at once, because the same request would give the same answer.
 3. **Pick the fields** from the text with `arabic_field_reader`.
 4. These values **replace** the first reading. Keep the original reading as `image_reading_1`: it is shown to the reviewer and used in step 3.5 of `03-cross-check.md`.
 
 Never repair, complete or translate a transcription.
+
+Page text, stored or transcribed, is sent between two markers that contain a hash of the text. A page cannot print its own end marker.
 
 ## Outputs
 

@@ -10,7 +10,7 @@ from PIL import Image, ImageChops, ImageStat
 from autoscreen.ingest import pages as pages_mod
 from autoscreen.ingest.files import make_source_file
 from autoscreen.ingest.orient import Osd
-from autoscreen.ingest.pages import FileRender, render_file
+from autoscreen.ingest.pages import FileRender, native_copy, render_file
 from autoscreen.models import PageImage
 from autoscreen.settings import Settings
 from tests.conftest import APPLICANTS
@@ -264,3 +264,45 @@ def test_the_sideways_certificate_comes_out_upright(settings: Settings, page_cac
     small = (300, 300)
     a, b = a.resize(small), b.resize(small)
     assert _difference(a, b) < _difference(a, b.rotate(180))
+
+
+@pytest.mark.usefixtures("no_osd")
+@pytest.mark.parametrize("angle", [0, 90])
+def test_native_copy_has_the_scans_own_size_and_is_upright(
+    angle: int, settings: Settings, tmp_path: Path
+) -> None:
+    path = tmp_path / "scan.png"
+    Image.new("RGB", (800, 1000), "white").save(path)
+    sf = make_source_file(path, tmp_path, "x", ())
+    (page,) = render_file(sf, path, settings, tmp_path / "cache").pages
+    page = page.model_copy(update={"rotation": angle})
+    data = native_copy(sf, path, page, settings, tmp_path / "cache")
+    assert data is not None
+    assert Image.open(io.BytesIO(data)).size == ((800, 1000) if angle == 0 else (1000, 800))
+
+
+@pytest.mark.usefixtures("no_osd")
+def test_native_copy_is_limited_or_absent(settings: Settings, tmp_path: Path) -> None:
+    cache = tmp_path / "cache"
+    big, small, drawn, scan = (tmp_path / n for n in ("big.png", "small.png", "d.pdf", "s.pdf"))
+    Image.new("RGB", (3000, 4000), "white").save(big)
+    Image.new("RGB", (300, 200), "white").save(small)
+    _pdf(drawn)
+    with pymupdf.open() as doc:
+        doc.new_page(width=600, height=900).insert_image((0, 0, 600, 900), filename=str(small))
+        doc.new_page(width=600, height=900).insert_image((0, 0, 90, 60), filename=str(small))
+        doc.save(scan)
+
+    def native(path: Path, n: int = 0) -> tuple[int, int] | None:
+        sf = make_source_file(path, tmp_path, "x", ())
+        page = render_file(sf, path, settings, cache).pages[n]
+        data = native_copy(sf, path, page, settings, cache)
+        return Image.open(io.BytesIO(data)).size if data else None
+
+    size = native(big)
+    assert size is not None
+    limit = settings.image.transcriber_retry_max_pixels
+    assert 0.99 * limit < size[0] * size[1] <= 1.01 * limit
+    assert native(small) is None  # the transcriber's copy already has its own size
+    assert native(drawn) is None  # drawn text has no pixel size of its own
+    assert native(scan, 1) is None  # a logo is not a scan
