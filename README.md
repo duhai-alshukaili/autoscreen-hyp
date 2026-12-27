@@ -23,3 +23,13 @@ Start with **SETUP.md**. This is the final design, chosen from three trials on 2
 | `server/Modelfile` | You | Builds the OCR model in Ollama on the server |
 | `tools/check_ollama.py`, `tools/score_trial.py` | You | Server check, and the scripts used in the trials (with the trial prompts) |
 | `.claude/settings.json`, `.gitignore` | Claude Code and Git | Keep applicant data out of Claude Code and out of version control |
+
+## Made-up test documents
+
+`tests/fixtures/` holds eight invented applicants. `labels.yaml` says, for every page, what is printed on it and which printed values are the wrong answer for a field. To rebuild the documents after changing the generator:
+
+```
+uv run python tests/fixtures/generate.py
+```
+
+This needs the Noto Sans Arabic font. The files come out identical each time with the package versions in `uv.lock`; a newer PyMuPDF or Pillow may change them.

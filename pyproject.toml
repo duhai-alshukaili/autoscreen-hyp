@@ -1,0 +1,73 @@
+[project]
+name = "autoscreen"
+version = "0.4.0"
+description = "Decision support for screening applicants to UTAS academic posts: local models read, Python decides."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pymupdf>=1.24",
+    "pillow>=10.0",
+    "httpx>=0.27",
+    "pydantic>=2.6",
+    "pyyaml>=6.0",
+    "openpyxl>=3.1",
+    "python-docx>=1.1",
+    "python-dateutil>=2.9",
+    "rapidfuzz>=3.6",
+    "jinja2>=3.1",
+    "typer>=0.12",
+]
+
+[project.scripts]
+autoscreen = "autoscreen.cli:app"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "ruff>=0.5",
+    "mypy>=1.10",
+    "types-PyYAML",
+    "types-python-dateutil",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/autoscreen"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+# reference/: earlier code, read only. tools/: trial scripts, kept exactly as they were run.
+extend-exclude = ["reference", "tools"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+# Long lines there are inside HTML document templates; wrapping them would change the fixtures.
+"tests/fixtures/generate.py" = ["E501"]
+
+[tool.mypy]
+strict = true
+python_version = "3.11"
+plugins = ["pydantic.mypy"]
+mypy_path = "src"
+exclude = ["^reference/", "^tools/"]
+
+[[tool.mypy.overrides]]
+module = ["pymupdf.*", "docx.*", "openpyxl.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["reference", "tools", ".venv"]
+addopts = "-ra"
+markers = ["ollama: uses the real Ollama server, on synthetic fixtures only"]
+
+[tool.coverage.run]
+source = ["autoscreen"]
+branch = true

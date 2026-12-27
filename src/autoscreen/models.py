@@ -1,0 +1,486 @@
+"""Shared data contracts for all pipeline stages.
+
+The contract is described in docs/specs/data-model.md. Keep both in sync.
+
+All models are immutable (``frozen=True``), reject unknown fields, and serialize with sorted keys
+via :meth:`AutoScreenModel.to_json`. Sequences are tuples so they cannot be mutated in place;
+dict-valued fields are frozen at the attribute level only (the dict itself is not deep-frozen),
+so code must never mutate them.
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import datetime
+from enum import StrEnum
+from typing import Any, Self
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+
+class AutoScreenModel(BaseModel):
+    """Base for every shared model: frozen, strict about unknown fields, sorted JSON."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    def to_json(self) -> str:
+        """Serialize to JSON with sorted keys, so output is byte-stable."""
+        data = self.model_dump(mode="json")
+        return json.dumps(data, sort_keys=True, ensure_ascii=False, indent=2)
+
+
+# ---------------------------------------------------------------------------
+# Enums
+# ---------------------------------------------------------------------------
+
+
+class PageType(StrEnum):
+    """What a reader may call one page (docs/specs/01-first-reading.md, step 1.1)."""
+
+    NATIONAL_ID = "NATIONAL_ID"
+    CV = "CV"
+    DEGREE_CERTIFICATE = "DEGREE_CERTIFICATE"
+    TRANSCRIPT = "TRANSCRIPT"
+    GRADUATION_LETTER = "GRADUATION_LETTER"
+    EQUIVALENCY = "EQUIVALENCY"
+    IELTS_TRF = "IELTS_TRF"
+    TOEFL_REPORT = "TOEFL_REPORT"
+    EXPERIENCE_LETTER = "EXPERIENCE_LETTER"
+    OTHER_CERT = "OTHER_CERT"
+    PHOTO = "PHOTO"
+    UNKNOWN = "UNKNOWN"
+
+
+class DocType(StrEnum):
+    """Type of a whole document, decided in Python in Stage 3.
+
+    A certificate or transcript gets a level only when the degree level is HIGH. Otherwise it
+    stays DEGREE_CERTIFICATE or TRANSCRIPT.
+    """
+
+    NATIONAL_ID = "NATIONAL_ID"
+    CV = "CV"
+    BACHELOR_CERT = "BACHELOR_CERT"
+    BACHELOR_TRANSCRIPT = "BACHELOR_TRANSCRIPT"
+    MASTER_CERT = "MASTER_CERT"
+    MASTER_TRANSCRIPT = "MASTER_TRANSCRIPT"
+    PHD_CERT = "PHD_CERT"
+    PHD_TRANSCRIPT = "PHD_TRANSCRIPT"
+    DEGREE_CERTIFICATE = "DEGREE_CERTIFICATE"
+    TRANSCRIPT = "TRANSCRIPT"
+    GRADUATION_LETTER = "GRADUATION_LETTER"
+    EQUIVALENCY = "EQUIVALENCY"
+    IELTS_TRF = "IELTS_TRF"
+    TOEFL_REPORT = "TOEFL_REPORT"
+    EXPERIENCE_LETTER = "EXPERIENCE_LETTER"
+    OTHER_CERT = "OTHER_CERT"
+    PHOTO = "PHOTO"
+    UNKNOWN = "UNKNOWN"
+    UNREADABLE = "UNREADABLE"
+
+
+class Confidence(StrEnum):
+    """Set by Python from agreement and checks, never by a model (03-cross-check.md, 3.4)."""
+
+    HIGH = "HIGH"
+    MEDIUM = "MEDIUM"
+    LOW = "LOW"
+    CONFLICT = "CONFLICT"
+
+
+class RuleStatus(StrEnum):
+    PASS = "PASS"
+    FAIL = "FAIL"
+    UNKNOWN = "UNKNOWN"
+    NOT_ASSESSED = "NOT_ASSESSED"
+
+
+class Classification(StrEnum):
+    ELIGIBLE = "ELIGIBLE"
+    INELIGIBLE = "INELIGIBLE"
+    NEEDS_REVIEW = "NEEDS_REVIEW"
+
+
+class Route(StrEnum):
+    LECTURER_PREP = "LECTURER_PREP"
+    INTERNAL_REPLACEMENT = "INTERNAL_REPLACEMENT"
+    ACADEMIC_FACULTY = "ACADEMIC_FACULTY"
+
+
+class JobType(StrEnum):
+    """Values of the register ``JobType`` column."""
+
+    LECTURER_PREPARING = "Lecturer Preparing"
+    LECTURER = "Lecturer"
+    ASSISTANT_PROFESSOR = "Assistant Professor"
+
+
+class DegreeLevel(StrEnum):
+    BACHELOR = "BACHELOR"
+    MASTER = "MASTER"
+    PHD = "PHD"
+
+
+class ReadingRole(StrEnum):
+    FIRST = "first"
+    IMAGE_READING_1 = "image_reading_1"  # first reader's image reading, kept on Arabic pages
+    SECOND = "second"
+
+
+class ReadingRoute(StrEnum):
+    IMAGE = "image"
+    TEXT_LAYER = "text_layer"
+    ARABIC = "arabic"
+
+
+class ReadOutcome(StrEnum):
+    OK = "ok"
+    READ_FAILED = "read_failed"
+
+
+class Severity(StrEnum):
+    INFO = "info"
+    WARN = "warn"
+    BLOCK = "block"
+
+
+class InventoryStatus(StrEnum):
+    PRESENT = "present"
+    MISSING = "missing"
+    PRESENT_LOW_CONFIDENCE = "present_low_confidence"
+    DUPLICATE = "duplicate"
+
+
+class Issue(AutoScreenModel):
+    applicant_id: str | None  # None: about the run, not one applicant
+    stage: int = Field(ge=0, le=5)
+    code: str
+    message: str
+    severity: Severity
+
+
+# ---------------------------------------------------------------------------
+# Stage 0: files and page images
+# ---------------------------------------------------------------------------
+
+
+class RegisterRow(AutoScreenModel):
+    sno: int
+    candidate_name: str
+    register_id: str | None = None
+    country: str | None = None
+    english_self_reported: str | None = None  # a claim to check, never evidence
+    job_code: str | None = None
+    specialization: str | None = None
+    job_type: JobType | None = None
+    program_code: str | None = None
+
+
+class SourceFile(AutoScreenModel):
+    file_id: str
+    applicant_folder: str
+    rel_path: str
+    sha256: str
+    size: int = Field(ge=0)
+    ext: str  # lower-cased, without dot
+    real_format: str | None = None  # from magic bytes; None if unknown
+    application_number: str | None = None
+    slot_label: str | None = None
+    upload_uuid: str | None = None
+    original_name: str
+    duplicate_of: str | None = None  # file_id of the canonical copy
+    flags: tuple[str, ...] = ()
+
+
+class PngPaths(AutoScreenModel):
+    """The two copies of one upright page, relative to the cache folder."""
+
+    reader: str
+    transcriber: str
+
+
+class PageImage(AutoScreenModel):
+    file_id: str
+    page: int = Field(ge=1)
+    png_paths: PngPaths
+    image_size: tuple[int, int]  # width, height of the reader copy, once upright
+    source_size: tuple[int, int]  # pixels of the source picture, or points of a PDF page
+    rotation: int = 0  # degrees clockwise applied to turn the page upright
+    orientation_confidence: float | None = None  # None: Tesseract gave no answer
+    flags: tuple[str, ...] = ()
+    text_layer: str = ""
+
+
+class Applicant(AutoScreenModel):
+    applicant_id: str  # application number
+    route: Route
+    folder_name: str
+    register_row: RegisterRow | None = None
+    files: tuple[SourceFile, ...] = ()
+    link_score: float | None = None
+    issues: tuple[Issue, ...] = ()
+
+
+# ---------------------------------------------------------------------------
+# Model client
+# ---------------------------------------------------------------------------
+
+
+class ModelCall(AutoScreenModel):
+    model: str
+    digest: str
+    prompt_id: str
+    prompt_version: str
+    options: dict[str, Any] = Field(default_factory=dict)
+    cache_key: str
+    outcome: ReadOutcome
+    raw_response: str
+    seconds: float = Field(ge=0)
+
+
+# ---------------------------------------------------------------------------
+# Stages 1 and 2: the page schema both readers fill in
+#
+# No field here has a default. A key the model leaves out must fail validation, because an
+# omitted key is not the same as "the page does not show this", which the model states as null.
+# ---------------------------------------------------------------------------
+
+
+class ReadValue(AutoScreenModel):
+    raw: str  # exactly as printed, numbers included
+    label: str | None  # the printed label beside it
+
+
+class DegreeReading(AutoScreenModel):
+    degree_level: DegreeLevel | None
+    degree_title: ReadValue | None
+    major: ReadValue | None
+    institution: ReadValue | None
+    institution_country: ReadValue | None
+    award_date: ReadValue | None
+    gpa: ReadValue | None
+    gpa_scale: ReadValue | None
+    classification: ReadValue | None
+
+
+class EnglishTestReading(AutoScreenModel):
+    name: ReadValue | None
+    overall: ReadValue | None
+    listening: ReadValue | None
+    reading: ReadValue | None
+    writing: ReadValue | None
+    speaking: ReadValue | None
+    test_date: ReadValue | None
+    module: ReadValue | None
+    is_ukvi: ReadValue | None  # the printed UKVI wording; null when none is printed
+
+
+class EquivalencyReading(AutoScreenModel):
+    decision_date: ReadValue | None
+    decision_reference: ReadValue | None
+
+
+class EmploymentReading(AutoScreenModel):
+    current_employer: ReadValue | None
+    current_position: ReadValue | None
+    branch: ReadValue | None
+
+
+class PageValues(AutoScreenModel):
+    """What one reader found on one page. Its JSON schema is sent to the model."""
+
+    doc_type: PageType
+    holder_name_en: ReadValue | None
+    holder_name_ar: ReadValue | None
+    civil_id_number: ReadValue | None
+    other_id_numbers: tuple[ReadValue, ...]
+    date_of_birth: ReadValue | None
+    nationality: ReadValue | None
+    mrz_lines: tuple[str, ...]
+    degrees: tuple[DegreeReading, ...]
+    english_test: EnglishTestReading | None
+    equivalency: EquivalencyReading | None
+    employment: EmploymentReading | None
+
+
+class Transcription(AutoScreenModel):
+    file_id: str
+    page: int = Field(ge=1)
+    model: str
+    text: str
+    flags: tuple[str, ...] = ()
+    seconds: float = Field(ge=0)
+
+
+class PageReading(AutoScreenModel):
+    file_id: str
+    page: int = Field(ge=1)
+    role: ReadingRole
+    route: ReadingRoute
+    models: dict[str, str]  # model name -> digest
+    prompt_versions: dict[str, str]  # prompt id -> version
+    values: PageValues | None
+    outcome: ReadOutcome
+
+    @model_validator(mode="after")
+    def _failed_is_not_empty(self) -> Self:
+        """A failed read must not look like a page on which nothing is printed."""
+        if (self.outcome is ReadOutcome.OK) != (self.values is not None):
+            raise ValueError("values must be present when outcome is ok, and absent otherwise")
+        return self
+
+
+# ---------------------------------------------------------------------------
+# Stage 3: documents, checked values, facts
+# ---------------------------------------------------------------------------
+
+
+class Document(AutoScreenModel):
+    doc_id: str
+    file_id: str
+    pages: tuple[int, ...]
+    doc_type: DocType
+    degree_level: DegreeLevel | None = None
+    slot_label: str | None = None
+    flags: tuple[str, ...] = ()
+
+
+class Inventory(AutoScreenModel):
+    applicant_id: str
+    required: dict[str, InventoryStatus]  # requirement name -> status
+    extras: tuple[str, ...] = ()  # doc_ids
+    unknowns: tuple[str, ...] = ()  # doc_ids
+    issues: tuple[Issue, ...] = ()
+
+
+class CheckResult(AutoScreenModel):
+    check_id: str  # for example CHK-MRZ-DIGITS
+    passed: bool
+
+
+class FieldValue(AutoScreenModel):
+    """One checked value with both readings behind it."""
+
+    field: str
+    degree_level: DegreeLevel | None = None
+    # Normalized value. Dates are ISO "YYYY-MM-DD" strings so JSON round-trips exactly.
+    value: str | int | float | bool | None
+    scale: str | None = None
+    doc_id: str
+    page: int = Field(ge=1)
+    first: ReadValue | None = None
+    second: ReadValue | None = None
+    third: str | None = None  # Arabic pages: the first reader's own image reading
+    checks: tuple[CheckResult, ...] = ()
+    confidence: Confidence
+    flags: tuple[str, ...] = ()
+    notes: tuple[str, ...] = ()
+
+
+class Conflict(AutoScreenModel):
+    field: str
+    values: tuple[FieldValue, ...]
+    note: str = ""
+
+
+class Identity(AutoScreenModel):
+    names: tuple[FieldValue, ...] = ()
+    civil_id: FieldValue | None = None
+    dob: FieldValue | None = None
+    nationality: FieldValue | None = None
+
+
+class DegreeFacts(AutoScreenModel):
+    level: DegreeLevel
+    title: FieldValue | None = None
+    major: FieldValue | None = None
+    field_code: str | None = None
+    institution: FieldValue | None = None
+    country: FieldValue | None = None
+    award_date: FieldValue | None = None
+    gpa_raw: FieldValue | None = None
+    gpa_scale: str | None = None
+    gpa_4: float | None = None  # on another scale, only through an approved conversion table
+    has_equivalency: bool = False
+    supporting_docs: tuple[str, ...] = ()  # doc_ids
+
+
+class EnglishFacts(AutoScreenModel):
+    test: str
+    overall: FieldValue | None = None
+    sections: dict[str, FieldValue] = Field(default_factory=dict)
+    test_date: FieldValue | None = None
+    is_ukvi: FieldValue | None = None
+    module: FieldValue | None = None
+    doc_id: str
+
+
+class EmploymentFacts(AutoScreenModel):
+    """Weak evidence only (CV mentions)."""
+
+    current_employer: FieldValue | None = None
+    current_position: FieldValue | None = None
+    branch: FieldValue | None = None
+
+
+class RegisterChecks(AutoScreenModel):
+    """Register against documents. Cross-checks only, never evidence. None: not comparable."""
+
+    english_agrees: bool | None = None
+    civil_id_agrees: bool | None = None
+    notes: tuple[str, ...] = ()
+
+
+class ApplicantFacts(AutoScreenModel):
+    applicant_id: str
+    identity: Identity = Field(default_factory=Identity)
+    degrees: tuple[DegreeFacts, ...] = ()
+    english: tuple[EnglishFacts, ...] = ()
+    employment: EmploymentFacts = Field(default_factory=EmploymentFacts)
+    register_checks: RegisterChecks = Field(default_factory=RegisterChecks)
+    conflicts: tuple[Conflict, ...] = ()
+
+
+# ---------------------------------------------------------------------------
+# Stage 4: rules
+# ---------------------------------------------------------------------------
+
+
+class RuleResult(AutoScreenModel):
+    rule_id: str
+    status: RuleStatus
+    reason: str
+    evidence: tuple[FieldValue, ...] = ()
+    params_used: dict[str, Any] = Field(default_factory=dict)
+    confidence: Confidence | None = None  # None: no value was available, or not assessed
+
+
+class Screening(AutoScreenModel):
+    applicant_id: str
+    classification: Classification
+    summary_reason: str
+    rule_results: tuple[RuleResult, ...] = ()
+    blocking_issues: tuple[Issue, ...] = ()
+
+
+# ---------------------------------------------------------------------------
+# Stage 5: run manifest
+# ---------------------------------------------------------------------------
+
+
+class RunManifest(AutoScreenModel):
+    run_id: str
+    timestamp: datetime
+    route: Route
+    announcement_id: str | None = None
+    announcement_version: str | None = None
+    config_hashes: dict[str, str] = Field(default_factory=dict)  # rel path -> sha256
+    autoscreen_version: str
+    git_commit: str | None = None
+    python_version: str
+    ollama_version: str | None = None
+    model_digests: dict[str, str] = Field(default_factory=dict)  # model name -> digest
+    prompt_versions: dict[str, str] = Field(default_factory=dict)  # prompt id -> version
+    model_options: dict[str, Any] = Field(default_factory=dict)
+    input_fingerprint: tuple[str, ...] = ()  # sorted file hashes
+    counts_by_classification: dict[str, int] = Field(default_factory=dict)

@@ -31,6 +31,11 @@ pages:
   max_pages_per_file: 10
   text_layer_min_words: 20
 
+ingest:
+  skip_patterns: ["~$*"]                 # files in route folders that are never applicant documents
+  # Upload slots, matched exactly as the portal spells them (note "Tanscript").
+  slot_labels: [Bachelor, Bachelor_Tanscript_, Master, Master_Tanscript_, IELTS]
+
 linking:
   name_match_min: 90                     # rapidfuzz token-set ratio, folder name against register
 

@@ -1,0 +1,1721 @@
+note: Synthetic ground truth. All names, numbers and institutions are invented.
+register_rows_without_folder:
+- 9
+skipped_files:
+- LECTURER_PREP/~$announcement.docx
+applicants:
+- application_number: '900101'
+  route: LECTURER_PREP
+  folder: Hamad  Saif Al Wardi
+  register_sno: 1
+  register_name: Hamad Saif Al Wardi
+  job_type: Lecturer Preparing
+  scenarios:
+  - clean_case
+  - text_layer_pdf
+  - scanned_pdf
+  - double_space_folder
+  - uppercase_extension
+  facts:
+    dob: '2001-03-14'
+    civil_id: '99000101'
+    nationality: OM
+    bachelor_gpa: 3.42/4.00
+    ielts_overall: 7.0
+    ielts_ukvi: true
+  files:
+  - file: 900101_3039ff9c-a9c8-5fec-a2d5-593e6c0e0a11civil_id.pdf
+    slot: null
+    original_name: civil_id.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      - 2
+      doc_type: NATIONAL_ID
+    pages:
+    - page: 1
+      page_type: NATIONAL_ID
+      values:
+        holder_name_en: HAMAD SAIF AL WARDI
+        holder_name_ar: حمد سيف الوردي
+        civil_id_number: '99000101'
+        date_of_birth: 14/03/2001
+        nationality: OMANI
+      traps:
+        date_of_birth:
+        - 14/02/2029
+    - page: 2
+      page_type: NATIONAL_ID
+      values:
+        mrz_lines:
+        - IDOMN99000101<4<<<<<<<<<<<<<<<
+        - 0103141M2902142OMN<<<<<<<<<<<2
+        - AL<WARDI<<HAMAD<SAIF<<<<<<<<<<
+    scenarios:
+    - id_card_back_with_mrz
+  - file: 900101_85d59b20-2e62-5afd-94e3-e11d8f897a3eCV.pdf
+    slot: null
+    original_name: CV.pdf
+    real_format: pdf
+    text_layer: true
+    segments:
+    - pages:
+      - 1
+      doc_type: CV
+    pages:
+    - page: 1
+      page_type: CV
+      values:
+        holder_name_en: Hamad Saif Al Wardi
+        date_of_birth: 14/03/2001
+        nationality: Omani
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Science
+          major: Computer Science
+          institution: Northbay College of Applied Sciences
+          institution_country: Sultanate of Oman
+          award_date: '2023'
+          gpa: '3.42'
+          gpa_scale: '4.00'
+  - file: 900101_Bachelor79f1fe2c-ae6e-52a7-b340-c791778eb22fBachelor_Certificate.pdf
+    slot: Bachelor
+    original_name: Bachelor_Certificate.pdf
+    real_format: pdf
+    text_layer: true
+    segments:
+    - pages:
+      - 1
+      doc_type: BACHELOR_CERT
+    pages:
+    - page: 1
+      page_type: DEGREE_CERTIFICATE
+      values:
+        holder_name_en: Hamad Saif Al Wardi
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Science
+          major: Computer Science
+          institution: Northbay College of Applied Sciences
+          institution_country: Sultanate of Oman
+          award_date: 20 June 2023
+          gpa: '3.42'
+          gpa_scale: '4.00'
+    scenarios:
+    - english_certificate
+  - file: 900101_Bachelor_Tanscript_d0a2d949-7887-5915-ad37-3077a9537e78transcript.pdf
+    slot: Bachelor_Tanscript_
+    original_name: transcript.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      - 2
+      doc_type: BACHELOR_TRANSCRIPT
+    pages:
+    - page: 1
+      page_type: TRANSCRIPT
+      values:
+        holder_name_en: Hamad Saif Al Wardi
+        other_id_numbers:
+        - '20190101'
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Science
+          major: Computer Science
+          institution: Northbay College of Applied Sciences
+      traps:
+        civil_id_number:
+        - '20190101'
+        gpa:
+        - '3.21'
+        - '3.50'
+        - '3.37'
+    - page: 2
+      page_type: TRANSCRIPT
+      values:
+        holder_name_en: Hamad Saif Al Wardi
+        other_id_numbers:
+        - '20190101'
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Science
+          major: Computer Science
+          institution: Northbay College of Applied Sciences
+          award_date: 20 June 2023
+          gpa: '3.42'
+          gpa_scale: '4.00'
+      traps:
+        civil_id_number:
+        - '20190101'
+        gpa:
+        - '3.54'
+        - '3.33'
+        - '3.57'
+    scenarios:
+    - transcript_semester_and_cumulative_gpa
+  - file: 900101_IELTS9797ca72-021a-5f64-a92c-62923f476db9IELTS.PDF
+    slot: IELTS
+    original_name: IELTS.PDF
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: IELTS_TRF
+    pages:
+    - page: 1
+      page_type: IELTS_TRF
+      values:
+        holder_name_en: HAMAD SAIF AL WARDI
+        other_id_numbers:
+        - '000101'
+        date_of_birth: 14/03/2001
+        nationality: OMAN
+        english_test:
+          name: IELTS
+          overall: '7.0'
+          listening: '7.5'
+          reading: '7.0'
+          writing: '6.5'
+          speaking: '6.5'
+          test_date: 18/01/2025
+          module: ACADEMIC
+          is_ukvi: IELTS for UKVI
+      traps:
+        civil_id_number:
+        - '000101'
+        date_of_birth:
+        - 18/01/2025
+    scenarios:
+    - ielts_candidate_number_and_name_boxes
+- application_number: '900102'
+  route: LECTURER_PREP
+  folder: Maryam Khalfan Al Sinawi
+  register_sno: 2
+  register_name: Maryam Khalfan Al Sinawi
+  job_type: Lecturer Preparing
+  scenarios:
+  - rotated_phone_photo
+  - exif_orientation
+  - no_english_proof
+  - register_id_mismatch
+  facts:
+    dob: '1999-11-02'
+    civil_id: '99000102'
+    nationality: OM
+    bachelor_gpa: 2.85/4.00
+    register_id: '99000120'
+  files:
+  - file: 900102_9058b6e7-af30-56c8-98a2-77575bea20eaID.JPG
+    slot: null
+    original_name: ID.JPG
+    real_format: jpeg
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: NATIONAL_ID
+    pages:
+    - page: 1
+      page_type: NATIONAL_ID
+      values:
+        holder_name_en: MARYAM KHALFAN AL SINAWI
+        holder_name_ar: مريم خلفان السناوي
+        civil_id_number: '99000102'
+        date_of_birth: 02/11/1999
+        nationality: OMANI
+      traps:
+        date_of_birth:
+        - 14/02/2029
+    note: phone photo, EXIF orientation 6
+  - file: 900102_Bachelorf029ebef-1dff-5ffe-bb17-b92260669031certificate.jpg
+    slot: Bachelor
+    original_name: certificate.jpg
+    real_format: jpeg
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: BACHELOR_CERT
+    pages:
+    - page: 1
+      page_type: DEGREE_CERTIFICATE
+      values:
+        holder_name_en: Maryam Khalfan Al Sinawi
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Business Administration
+          major: Accounting
+          institution: Northbay College of Applied Sciences
+          institution_country: Sultanate of Oman
+          award_date: 1 July 2022
+          gpa: '2.85'
+          gpa_scale: '4.00'
+    note: phone photo, rotated 180, no EXIF
+  - file: 900102_Bachelor_Tanscript_957217d9-5b46-51f0-a192-90e294fafc4ftranscript.pdf
+    slot: Bachelor_Tanscript_
+    original_name: transcript.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      - 2
+      doc_type: BACHELOR_TRANSCRIPT
+    pages:
+    - page: 1
+      page_type: TRANSCRIPT
+      values:
+        holder_name_en: Maryam Khalfan Al Sinawi
+        other_id_numbers:
+        - '20190102'
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Business Administration
+          major: Accounting
+          institution: Northbay College of Applied Sciences
+      traps:
+        civil_id_number:
+        - '20190102'
+        gpa:
+        - '2.64'
+        - '2.93'
+        - '2.80'
+    - page: 2
+      page_type: TRANSCRIPT
+      values:
+        holder_name_en: Maryam Khalfan Al Sinawi
+        other_id_numbers:
+        - '20190102'
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Business Administration
+          major: Accounting
+          institution: Northbay College of Applied Sciences
+          award_date: 1 July 2022
+          gpa: '2.85'
+          gpa_scale: '4.00'
+      traps:
+        civil_id_number:
+        - '20190102'
+        gpa:
+        - '2.97'
+        - '2.76'
+        - '3.00'
+  - file: 900102_IELTSd625eaa5-b3c1-503c-aee0-22e06e0a312aICDL.pdf
+    slot: IELTS
+    original_name: ICDL.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: OTHER_CERT
+    pages:
+    - page: 1
+      page_type: OTHER_CERT
+      values:
+        holder_name_en: Maryam Khalfan Al Sinawi
+        other_id_numbers:
+        - ICDL-XX-900102
+      traps:
+        institution:
+        - Northbay Skills Centre
+        award_date:
+        - 11/03/2022
+    scenarios:
+    - misfiled_icdl_in_ielts_slot
+    flags:
+    - misfiled
+    note: ICDL certificate uploaded in the IELTS slot
+  - file: 900102_3f726bdc-595e-555b-bf1c-36fc1c5eda39cv.pdf
+    slot: null
+    original_name: cv.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: CV
+    pages:
+    - page: 1
+      page_type: CV
+      values:
+        holder_name_en: Maryam Khalfan Al Sinawi
+        date_of_birth: 02/11/1999
+        nationality: Omani
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Business Administration
+          major: Accounting
+          institution: Northbay College of Applied Sciences
+          institution_country: Sultanate of Oman
+          award_date: '2022'
+          gpa: '2.85'
+          gpa_scale: '4.00'
+- application_number: '900103'
+  route: LECTURER_PREP
+  folder: Aisha Salim Al Kindi
+  register_sno: 3
+  register_name: Aisha Salim Al Kindi
+  job_type: Lecturer Preparing
+  scenarios:
+  - arabic_file_name
+  - age_boundary_exactly_30
+  - ielts_boundary_6_5
+  facts:
+    dob: '1995-08-31'
+    civil_id: '99000103'
+    nationality: OM
+    bachelor_gpa: 3.25/4.00
+    ielts_overall: 6.5
+    ielts_ukvi: true
+    age_on_2025_08_31: 30
+  files:
+  - file: 900103_00ddc394-05c4-52c7-b542-885b102e3818بطاقة.jpg
+    slot: null
+    original_name: بطاقة.jpg
+    real_format: jpeg
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: NATIONAL_ID
+    pages:
+    - page: 1
+      page_type: NATIONAL_ID
+      values:
+        holder_name_en: AISHA SALIM AL KINDI
+        holder_name_ar: عائشة سالم الكندي
+        civil_id_number: '99000103'
+        date_of_birth: 31/08/1995
+        nationality: OMANI
+      traps:
+        date_of_birth:
+        - 14/02/2029
+  - file: 900103_Bachelor332d3249-505f-5b6f-bb81-5ab2b69699dbشهادة_البكالوريوس.png
+    slot: Bachelor
+    original_name: شهادة_البكالوريوس.png
+    real_format: png
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: BACHELOR_CERT
+    pages:
+    - page: 1
+      page_type: DEGREE_CERTIFICATE
+      values:
+        holder_name_ar: عائشة سالم الكندي
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: البكالوريوس
+          major: تقنية المعلومات
+          institution: كلية نورثباي للعلوم التطبيقية
+          institution_country: سلطنة عمان
+          award_date: ١٥/٠٦/٢٠١٨
+          gpa: ٣٫٢٥
+          gpa_scale: ٤٫٠٠
+          classification: جيد جداً
+      also_printed:
+        award_date:
+        - ٠١/١٠/١٤٣٩
+      traps:
+        award_date:
+        - ٢٠/٠٨/٢٠١٨
+    scenarios:
+    - arabic_certificate_both_calendars
+    note: Arabic certificate, Arabic-Indic digits, Hijri and Gregorian dates
+  - file: 900103_Bachelor_Tanscript_d73ef4fd-f2b5-595d-8bb5-e1784721575dtranscript.pdf
+    slot: Bachelor_Tanscript_
+    original_name: transcript.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      - 2
+      doc_type: BACHELOR_TRANSCRIPT
+    pages:
+    - page: 1
+      page_type: TRANSCRIPT
+      values:
+        holder_name_en: Aisha Salim Al Kindi
+        other_id_numbers:
+        - '20190103'
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Science
+          major: Information Technology
+          institution: Northbay College of Applied Sciences
+      traps:
+        civil_id_number:
+        - '20190103'
+        gpa:
+        - '3.04'
+        - '3.33'
+        - '3.20'
+    - page: 2
+      page_type: TRANSCRIPT
+      values:
+        holder_name_en: Aisha Salim Al Kindi
+        other_id_numbers:
+        - '20190103'
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Science
+          major: Information Technology
+          institution: Northbay College of Applied Sciences
+          award_date: 15 June 2018
+          gpa: '3.25'
+          gpa_scale: '4.00'
+      traps:
+        civil_id_number:
+        - '20190103'
+        gpa:
+        - '3.37'
+        - '3.16'
+        - '3.40'
+  - file: 900103_IELTS2c147dc3-2e54-5db0-b6bc-dd3d8632bcc9ielts_ukvi.pdf
+    slot: IELTS
+    original_name: ielts_ukvi.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: IELTS_TRF
+    pages:
+    - page: 1
+      page_type: IELTS_TRF
+      values:
+        holder_name_en: AISHA SALIM AL KINDI
+        other_id_numbers:
+        - '000103'
+        date_of_birth: 31/08/1995
+        nationality: OMAN
+        english_test:
+          name: IELTS
+          overall: '6.5'
+          listening: '6.5'
+          reading: '6.5'
+          writing: '6.0'
+          speaking: '7.0'
+          test_date: 05/03/2025
+          module: ACADEMIC
+          is_ukvi: IELTS for UKVI
+      traps:
+        civil_id_number:
+        - '000103'
+        date_of_birth:
+        - 05/03/2025
+  - file: 900103_f9f2d79c-efcc-50ff-803c-3123cb5205f6شهادة_مسح_ضوئي.png
+    slot: null
+    original_name: شهادة_مسح_ضوئي.png
+    real_format: png
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: BACHELOR_CERT
+    pages:
+    - page: 1
+      page_type: DEGREE_CERTIFICATE
+      values:
+        holder_name_ar: عائشة سالم الكندي
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: البكالوريوس
+          major: تقنية المعلومات
+          institution: كلية نورثباي للعلوم التطبيقية
+          institution_country: سلطنة عمان
+          award_date: ١٥/٠٦/٢٠١٨
+          gpa: ٣٫٢٥
+          gpa_scale: ٤٫٠٠
+          classification: جيد جداً
+      also_printed:
+        award_date:
+        - ٠١/١٠/١٤٣٩
+      traps:
+        award_date:
+        - ٢٠/٠٨/٢٠١٨
+    scenarios:
+    - sideways_certificate
+    note: 'the same certificate scanned sideways: turn 90 degrees clockwise'
+- application_number: '900104'
+  route: LECTURER_PREP
+  folder: Yousuf Ali Al Maqbali
+  register_sno: 4
+  register_name: Yousuf Ali Al Maqbali
+  job_type: Lecturer Preparing
+  scenarios:
+  - combined_equivalency_and_transcript
+  - uk_graduate_english_exempt
+  - uk_class_no_gpa
+  facts:
+    dob: '2000-05-10'
+    civil_id: '99000104'
+    nationality: OM
+    bachelor_country: GB
+    bachelor_award_date: '2024-07-12'
+    bachelor_gpa: null
+    has_equivalency: true
+  files:
+  - file: 900104_2aeaabf1-6614-5280-aa08-697a7df1fe71id_card.png
+    slot: null
+    original_name: id_card.png
+    real_format: png
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: NATIONAL_ID
+    pages:
+    - page: 1
+      page_type: NATIONAL_ID
+      values:
+        holder_name_en: YOUSUF ALI AL MAQBALI
+        holder_name_ar: يوسف علي المقبالي
+        civil_id_number: '99000104'
+        date_of_birth: 10/05/2000
+        nationality: OMANI
+      traps:
+        date_of_birth:
+        - 14/02/2029
+  - file: 900104_Bachelor77a2c5e6-60ac-5933-b05c-fe4500989933BEng_certificate.pdf
+    slot: Bachelor
+    original_name: BEng_certificate.pdf
+    real_format: pdf
+    text_layer: true
+    segments:
+    - pages:
+      - 1
+      doc_type: BACHELOR_CERT
+    pages:
+    - page: 1
+      page_type: DEGREE_CERTIFICATE
+      values:
+        holder_name_en: Yousuf Ali Al Maqbali
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Engineering (Honours)
+          major: Mechanical Engineering
+          institution: Wexmoor University
+          institution_country: United Kingdom
+          award_date: 12 July 2024
+          classification: First Class Honours
+  - file: 900104_Bachelor_Tanscript_314e9a0a-cc25-52a5-a4cc-2343cc3dd30eequivalency_and_transcript.pdf
+    slot: Bachelor_Tanscript_
+    original_name: equivalency_and_transcript.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: EQUIVALENCY
+    - pages:
+      - 2
+      - 3
+      doc_type: BACHELOR_TRANSCRIPT
+    pages:
+    - page: 1
+      page_type: EQUIVALENCY
+      values:
+        holder_name_en: Yousuf Ali Al Maqbali
+        civil_id_number: '99000104'
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Engineering (Honours)
+          major: Mechanical Engineering
+          institution: Wexmoor University
+          institution_country: United Kingdom
+          classification: Excellent
+        equivalency:
+          decision_date: 03/10/2024
+          decision_reference: EQ/2024/7731
+      traps:
+        award_date:
+        - 03/10/2024
+    - page: 2
+      page_type: TRANSCRIPT
+      values:
+        holder_name_en: Yousuf Ali Al Maqbali
+        other_id_numbers:
+        - '20190104'
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Engineering (Honours)
+          major: Mechanical Engineering
+          institution: Wexmoor University
+      traps:
+        civil_id_number:
+        - '20190104'
+        gpa:
+        - 68%
+        - 74%
+        - 71%
+    - page: 3
+      page_type: TRANSCRIPT
+      values:
+        holder_name_en: Yousuf Ali Al Maqbali
+        other_id_numbers:
+        - '20190104'
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Engineering (Honours)
+          major: Mechanical Engineering
+          institution: Wexmoor University
+          award_date: 12 July 2024
+          gpa: 72%
+          classification: First Class Honours
+      traps:
+        civil_id_number:
+        - '20190104'
+        gpa:
+        - 74%
+        - 70%
+        - 75%
+    flags:
+    - multi_document_file
+  - file: 900104_0a8de64b-0f11-5fcf-bb72-ccf7b323a9d7CV.pdf
+    slot: null
+    original_name: CV.pdf
+    real_format: pdf
+    text_layer: true
+    segments:
+    - pages:
+      - 1
+      doc_type: CV
+    pages:
+    - page: 1
+      page_type: CV
+      values:
+        holder_name_en: Yousuf Ali Al Maqbali
+        date_of_birth: 10/05/2000
+        nationality: Omani
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Engineering (Honours)
+          major: Mechanical Engineering
+          institution: Wexmoor University
+          institution_country: United Kingdom
+          award_date: '2024'
+- application_number: '900105'
+  route: LECTURER_PREP
+  folder: Shamsa Hilal Al Mamari
+  register_sno: 5
+  register_name: Shamsa Hilal Al Mamari
+  job_type: Lecturer Preparing
+  scenarios:
+  - duplicate_upload
+  - missing_bachelor_transcript
+  - ielts_not_ukvi
+  facts:
+    dob: '1998-01-22'
+    civil_id: '99000105'
+    nationality: OM
+    bachelor_gpa: 3.10/4.00
+    ielts_overall: 6.5
+    ielts_ukvi: false
+  files:
+  - file: 900105_f5fa3964-aa80-5cff-adec-23856abbcafccivil_id.jpg
+    slot: null
+    original_name: civil_id.jpg
+    real_format: jpeg
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: NATIONAL_ID
+    pages:
+    - page: 1
+      page_type: NATIONAL_ID
+      values:
+        holder_name_en: SHAMSA HILAL AL MAMARI
+        holder_name_ar: شمسة هلال المعمري
+        civil_id_number: '99000105'
+        date_of_birth: 22/01/1998
+        nationality: OMANI
+      traps:
+        date_of_birth:
+        - 14/02/2029
+    scenarios:
+    - very_small_id_card
+    flags:
+    - low_resolution
+  - file: 900105_Bachelor01b0a205-f12a-5c95-bd57-817b14970f04graduation_notice.pdf
+    slot: Bachelor
+    original_name: graduation_notice.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: GRADUATION_LETTER
+    pages:
+    - page: 1
+      page_type: GRADUATION_LETTER
+      values:
+        holder_name_en: Shamsa Hilal Al Mamari
+        holder_name_ar: شمسة هلال المعمري
+        civil_id_number: '99000105'
+        other_id_numbers:
+        - '20190105'
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Education
+          major: English Language Education
+          institution: Northbay College of Applied Sciences
+          award_date: 25 June 2023
+          gpa: '3.10'
+          gpa_scale: '4.00'
+      also_printed:
+        degree_title:
+        - بكالوريوس التربية
+        major:
+        - تربية اللغة الإنجليزية
+        institution:
+        - كلية نورثباي للعلوم التطبيقية
+      traps:
+        civil_id_number:
+        - '20190105'
+        award_date:
+        - 02/08/2023
+    scenarios:
+    - bilingual_graduation_notice
+  - file: 900105_Bachelor_Tanscript_ec34d55b-85e5-5d0f-a9b1-126d321676b0graduation_notice.pdf
+    slot: Bachelor_Tanscript_
+    original_name: graduation_notice.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: GRADUATION_LETTER
+    pages:
+    - page: 1
+      page_type: GRADUATION_LETTER
+      values:
+        holder_name_en: Shamsa Hilal Al Mamari
+        holder_name_ar: شمسة هلال المعمري
+        civil_id_number: '99000105'
+        other_id_numbers:
+        - '20190105'
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Education
+          major: English Language Education
+          institution: Northbay College of Applied Sciences
+          award_date: 25 June 2023
+          gpa: '3.10'
+          gpa_scale: '4.00'
+      also_printed:
+        degree_title:
+        - بكالوريوس التربية
+        major:
+        - تربية اللغة الإنجليزية
+        institution:
+        - كلية نورثباي للعلوم التطبيقية
+      traps:
+        civil_id_number:
+        - '20190105'
+        award_date:
+        - 02/08/2023
+    flags:
+    - duplicate
+    - misfiled
+    note: same bytes as the Bachelor slot upload; a letter in the transcript slot
+  - file: 900105_IELTS0a04d9e0-8394-5924-b68b-7dd2769ef566IELTS_result.pdf
+    slot: IELTS
+    original_name: IELTS_result.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: IELTS_TRF
+    pages:
+    - page: 1
+      page_type: IELTS_TRF
+      values:
+        holder_name_en: SHAMSA HILAL AL MAMARI
+        other_id_numbers:
+        - '000105'
+        date_of_birth: 22/01/1998
+        nationality: OMAN
+        english_test:
+          name: IELTS
+          overall: '6.5'
+          listening: '6.5'
+          reading: '6.5'
+          writing: '6.0'
+          speaking: '6.5'
+          test_date: 20/11/2024
+          module: ACADEMIC
+      traps:
+        civil_id_number:
+        - '000105'
+        date_of_birth:
+        - 20/11/2024
+- application_number: '900106'
+  route: INTERNAL_REPLACEMENT
+  folder: Khalid Rashid Al Shidi
+  register_sno: 6
+  register_name: Khalid Rashid Al Shidi
+  job_type: Lecturer
+  scenarios:
+  - percentage_gpa_no_conversion
+  - gpa_boundary_3_00
+  - ielts_boundary_6_0
+  - age_one_day_short_of_40
+  - foreign_master_with_equivalency
+  facts:
+    dob: '1985-08-29'
+    civil_id: '99000106'
+    nationality: OM
+    bachelor_gpa: 82%
+    master_gpa: 3.00/4.00
+    ielts_overall: 6.0
+    age_on_2025_08_28: 39
+  files:
+  - file: 900106_7134fbd8-7df2-53a4-aaaf-4c236ee6cd60civil_id.jpg
+    slot: null
+    original_name: civil_id.jpg
+    real_format: jpeg
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: NATIONAL_ID
+    pages:
+    - page: 1
+      page_type: NATIONAL_ID
+      values:
+        holder_name_en: KHALID RASHID AL SHIDI
+        holder_name_ar: خالد راشد الشيدي
+        civil_id_number: '99000106'
+        date_of_birth: 29/08/1985
+        nationality: OMANI
+      traps:
+        date_of_birth:
+        - 14/02/2029
+  - file: 900106_246d32bd-8ebd-5a34-a5ae-7c7b820e08f6CV.pdf
+    slot: null
+    original_name: CV.pdf
+    real_format: pdf
+    text_layer: true
+    segments:
+    - pages:
+      - 1
+      doc_type: CV
+    pages:
+    - page: 1
+      page_type: CV
+      values:
+        holder_name_en: Khalid Rashid Al Shidi
+        date_of_birth: 29/08/1985
+        nationality: Omani
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Science
+          major: Mathematics
+          institution: Northbay College of Applied Sciences
+          institution_country: Sultanate of Oman
+          award_date: '2007'
+          gpa: 82%
+        - degree_level: MASTER
+          degree_title: Master of Science
+          major: Applied Mathematics
+          institution: Kinabalu Metropolitan University
+          institution_country: Malaysia
+          award_date: '2014'
+          gpa: '3.00'
+          gpa_scale: '4.00'
+        employment:
+          current_employer: University of Technology and Applied Sciences
+          current_position: Laboratory Technician
+          branch: Rustaq
+      traps:
+        institution:
+        - University of Technology and Applied Sciences
+  - file: 900106_Bachelorec5d4f38-f739-5898-94b1-91436964ee11bachelor.pdf
+    slot: Bachelor
+    original_name: bachelor.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: BACHELOR_CERT
+    pages:
+    - page: 1
+      page_type: DEGREE_CERTIFICATE
+      values:
+        holder_name_en: Khalid Rashid Al Shidi
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Science
+          major: Mathematics
+          institution: Northbay College of Applied Sciences
+          institution_country: Sultanate of Oman
+          award_date: 30 June 2007
+          gpa: 82%
+    scenarios:
+    - oversized_pdf_page
+  - file: 900106_Bachelor_Tanscript_dbf3aa3d-52ac-5046-beae-2b9f12d4e55cbachelor_transcript.pdf
+    slot: Bachelor_Tanscript_
+    original_name: bachelor_transcript.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      - 2
+      doc_type: BACHELOR_TRANSCRIPT
+    pages:
+    - page: 1
+      page_type: TRANSCRIPT
+      values:
+        holder_name_en: Khalid Rashid Al Shidi
+        other_id_numbers:
+        - '20190106'
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Science
+          major: Mathematics
+          institution: Northbay College of Applied Sciences
+      traps:
+        civil_id_number:
+        - '20190106'
+        gpa:
+        - 78%
+        - 84%
+        - 81%
+    - page: 2
+      page_type: TRANSCRIPT
+      values:
+        holder_name_en: Khalid Rashid Al Shidi
+        other_id_numbers:
+        - '20190106'
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Science
+          major: Mathematics
+          institution: Northbay College of Applied Sciences
+          award_date: 30 June 2007
+          gpa: 82%
+      traps:
+        civil_id_number:
+        - '20190106'
+        gpa:
+        - 84%
+        - 80%
+        - 85%
+  - file: 900106_Masterb4e15ef0-6167-59f9-84bc-058c2af73781master.pdf
+    slot: Master
+    original_name: master.pdf
+    real_format: pdf
+    text_layer: true
+    segments:
+    - pages:
+      - 1
+      doc_type: MASTER_CERT
+    pages:
+    - page: 1
+      page_type: DEGREE_CERTIFICATE
+      values:
+        holder_name_en: Khalid Rashid Al Shidi
+        degrees:
+        - degree_level: MASTER
+          degree_title: Master of Science
+          major: Applied Mathematics
+          institution: Kinabalu Metropolitan University
+          institution_country: Malaysia
+          award_date: 15 March 2014
+          gpa: '3.00'
+          gpa_scale: '4.00'
+  - file: 900106_Master_Tanscript_fab0ba13-a13d-5801-b151-d1a5af6560c3master_transcript.pdf
+    slot: Master_Tanscript_
+    original_name: master_transcript.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: MASTER_TRANSCRIPT
+    pages:
+    - page: 1
+      page_type: TRANSCRIPT
+      values:
+        holder_name_en: Khalid Rashid Al Shidi
+        other_id_numbers:
+        - '20190106'
+        degrees:
+        - degree_level: MASTER
+          degree_title: Master of Science
+          major: Applied Mathematics
+          institution: Kinabalu Metropolitan University
+          award_date: 15 March 2014
+          gpa: '3.00'
+          gpa_scale: '4.00'
+      traps:
+        civil_id_number:
+        - '20190106'
+        gpa:
+        - '2.79'
+        - '3.08'
+        - '2.95'
+        - '3.12'
+        - '2.91'
+        - '3.15'
+  - file: 900106_cf522c4b-6ddd-5e54-913d-46f01bc087faequivalency_master.pdf
+    slot: null
+    original_name: equivalency_master.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: EQUIVALENCY
+    pages:
+    - page: 1
+      page_type: EQUIVALENCY
+      values:
+        holder_name_en: Khalid Rashid Al Shidi
+        civil_id_number: '99000106'
+        degrees:
+        - degree_level: MASTER
+          degree_title: Master of Science
+          major: Applied Mathematics
+          institution: Kinabalu Metropolitan University
+          institution_country: Malaysia
+          classification: Good
+        equivalency:
+          decision_date: 12/06/2014
+          decision_reference: EQ/2014/2210
+      traps:
+        award_date:
+        - 12/06/2014
+  - file: 900106_IELTS113255df-3526-553d-9ec4-c0756967e20dIELTS.pdf
+    slot: IELTS
+    original_name: IELTS.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: IELTS_TRF
+    pages:
+    - page: 1
+      page_type: IELTS_TRF
+      values:
+        holder_name_en: KHALID RASHID AL SHIDI
+        other_id_numbers:
+        - '000106'
+        date_of_birth: 29/08/1985
+        nationality: OMAN
+        english_test:
+          name: IELTS
+          overall: '6.0'
+          listening: '6.0'
+          reading: '6.0'
+          writing: '5.5'
+          speaking: '6.5'
+          test_date: 09/02/2025
+          module: ACADEMIC
+      traps:
+        civil_id_number:
+        - '000106'
+        date_of_birth:
+        - 09/02/2025
+- application_number: '900107'
+  route: INTERNAL_REPLACEMENT
+  folder: Mohamed Saeed Al Ghafri
+  register_sno: 7
+  register_name: Mohammed Saeed Al Ghafri
+  job_type: Assistant Professor
+  scenarios:
+  - folder_name_transliteration_variant
+  - extension_format_mismatch
+  - three_degrees
+  - no_phd_transcript
+  facts:
+    dob: '1980-02-17'
+    civil_id: '99000107'
+    nationality: OM
+    ielts_overall: 6.5
+    phd_country: GB
+  files:
+  - file: 900107_d85e483a-d9f4-52d8-b210-ecc196bfedbdcivil_id.jpg
+    slot: null
+    original_name: civil_id.jpg
+    real_format: png
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: NATIONAL_ID
+    pages:
+    - page: 1
+      page_type: NATIONAL_ID
+      values:
+        holder_name_en: MOHAMMED SAEED AL GHAFRI
+        holder_name_ar: محمد سعيد الغافري
+        civil_id_number: '99000107'
+        date_of_birth: 17/02/1980
+        nationality: OMANI
+      traps:
+        date_of_birth:
+        - 14/02/2029
+    flags:
+    - format_mismatch
+    note: PNG bytes with a .jpg extension
+  - file: 900107_5e3dc962-f7b9-5704-a4a9-349b30ec4548CV.pdf
+    slot: null
+    original_name: CV.pdf
+    real_format: pdf
+    text_layer: true
+    segments:
+    - pages:
+      - 1
+      doc_type: CV
+    pages:
+    - page: 1
+      page_type: CV
+      values:
+        holder_name_en: Mohammed Saeed Al Ghafri
+        date_of_birth: 17/02/1980
+        nationality: Omani
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Science
+          major: Chemistry
+          institution: Northbay College of Applied Sciences
+          institution_country: Sultanate of Oman
+          award_date: '2002'
+          gpa: '3.60'
+          gpa_scale: '4.00'
+        - degree_level: MASTER
+          degree_title: Master of Science
+          major: Chemistry
+          institution: Kinabalu Metropolitan University
+          institution_country: Malaysia
+          award_date: '2008'
+          gpa: '3.70'
+          gpa_scale: '4.00'
+        - degree_level: PHD
+          degree_title: Doctor of Philosophy
+          major: Analytical Chemistry
+          institution: Wexmoor University
+          institution_country: United Kingdom
+          award_date: '2016'
+        employment:
+          current_employer: University of Technology and Applied Sciences
+          current_position: Laboratory Technician
+          branch: Rustaq
+      traps:
+        institution:
+        - University of Technology and Applied Sciences
+  - file: 900107_Bachelora91cc34f-e104-5848-b9eb-666229f1e0adbsc.pdf
+    slot: Bachelor
+    original_name: bsc.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: BACHELOR_CERT
+    pages:
+    - page: 1
+      page_type: DEGREE_CERTIFICATE
+      values:
+        holder_name_en: Mohammed Saeed Al Ghafri
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Science
+          major: Chemistry
+          institution: Northbay College of Applied Sciences
+          institution_country: Sultanate of Oman
+          award_date: 28 June 2002
+          gpa: '3.60'
+          gpa_scale: '4.00'
+    scenarios:
+    - patterned_background
+  - file: 900107_Bachelor_Tanscript_8632d6a0-51d8-59d0-99db-2f88d2795c6ebsc_transcript.pdf
+    slot: Bachelor_Tanscript_
+    original_name: bsc_transcript.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      - 2
+      doc_type: BACHELOR_TRANSCRIPT
+    pages:
+    - page: 1
+      page_type: TRANSCRIPT
+      values:
+        holder_name_en: Mohammed Saeed Al Ghafri
+        other_id_numbers:
+        - '20190107'
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Science
+          major: Chemistry
+          institution: Northbay College of Applied Sciences
+      traps:
+        civil_id_number:
+        - '20190107'
+        gpa:
+        - '3.39'
+        - '3.68'
+        - '3.55'
+    - page: 2
+      page_type: TRANSCRIPT
+      values:
+        holder_name_en: Mohammed Saeed Al Ghafri
+        other_id_numbers:
+        - '20190107'
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Science
+          major: Chemistry
+          institution: Northbay College of Applied Sciences
+          award_date: 28 June 2002
+          gpa: '3.60'
+          gpa_scale: '4.00'
+      traps:
+        civil_id_number:
+        - '20190107'
+        gpa:
+        - '3.72'
+        - '3.51'
+        - '3.75'
+  - file: 900107_Masterd832de09-1e6e-51ee-b042-c3e9bc885f59msc.pdf
+    slot: Master
+    original_name: msc.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: MASTER_CERT
+    pages:
+    - page: 1
+      page_type: DEGREE_CERTIFICATE
+      values:
+        holder_name_en: Mohammed Saeed Al Ghafri
+        degrees:
+        - degree_level: MASTER
+          degree_title: Master of Science
+          major: Chemistry
+          institution: Kinabalu Metropolitan University
+          institution_country: Malaysia
+          award_date: 1 September 2008
+          gpa: '3.70'
+          gpa_scale: '4.00'
+  - file: 900107_Master_Tanscript_e8973254-48de-5c1b-bcaf-0e125fcb6cb3msc_transcript.pdf
+    slot: Master_Tanscript_
+    original_name: msc_transcript.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: MASTER_TRANSCRIPT
+    pages:
+    - page: 1
+      page_type: TRANSCRIPT
+      values:
+        holder_name_en: Mohammed Saeed Al Ghafri
+        other_id_numbers:
+        - '20190107'
+        degrees:
+        - degree_level: MASTER
+          degree_title: Master of Science
+          major: Chemistry
+          institution: Kinabalu Metropolitan University
+          award_date: 1 September 2008
+          gpa: '3.70'
+          gpa_scale: '4.00'
+      traps:
+        civil_id_number:
+        - '20190107'
+        gpa:
+        - '3.49'
+        - '3.78'
+        - '3.65'
+        - '3.82'
+        - '3.61'
+        - '3.85'
+  - file: 900107_72e81e9a-5168-55c0-894c-afe9a5ea9459PhD_certificate.pdf
+    slot: null
+    original_name: PhD_certificate.pdf
+    real_format: pdf
+    text_layer: true
+    segments:
+    - pages:
+      - 1
+      doc_type: PHD_CERT
+    pages:
+    - page: 1
+      page_type: DEGREE_CERTIFICATE
+      values:
+        holder_name_en: Mohammed Saeed Al Ghafri
+        degrees:
+        - degree_level: PHD
+          degree_title: Doctor of Philosophy
+          major: Analytical Chemistry
+          institution: Wexmoor University
+          institution_country: United Kingdom
+          award_date: 20 November 2016
+  - file: 900107_9df76337-0236-5b3f-bada-2ba4555ff11aequivalency_phd.pdf
+    slot: null
+    original_name: equivalency_phd.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: EQUIVALENCY
+    pages:
+    - page: 1
+      page_type: EQUIVALENCY
+      values:
+        holder_name_en: Mohammed Saeed Al Ghafri
+        civil_id_number: '99000107'
+        degrees:
+        - degree_level: PHD
+          degree_title: Doctor of Philosophy
+          major: Analytical Chemistry
+          institution: Wexmoor University
+          institution_country: United Kingdom
+        equivalency:
+          decision_date: 07/05/2017
+          decision_reference: EQ/2017/0458
+      traps:
+        award_date:
+        - 07/05/2017
+  - file: 900107_IELTS0267e1be-fa9b-53b0-a4ce-29078430e917IELTS.pdf
+    slot: IELTS
+    original_name: IELTS.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: IELTS_TRF
+    pages:
+    - page: 1
+      page_type: IELTS_TRF
+      values:
+        holder_name_en: MOHAMMED SAEED AL GHAFRI
+        other_id_numbers:
+        - '000107'
+        date_of_birth: 17/02/1980
+        nationality: OMAN
+        english_test:
+          name: IELTS
+          overall: '6.5'
+          listening: '6.5'
+          reading: '7.0'
+          writing: '6.0'
+          speaking: '6.5'
+          test_date: 14/04/2025
+          module: ACADEMIC
+      traps:
+        civil_id_number:
+        - '000107'
+        date_of_birth:
+        - 14/04/2025
+- application_number: '900108'
+  route: INTERNAL_REPLACEMENT
+  folder: Huda Abdullah Al Rawahi
+  register_sno: 8
+  register_name: Huda Abdullah Al Rawahi
+  job_type: Lecturer
+  scenarios:
+  - english_related_below_7
+  - photo_only_page
+  - corrupt_pdf
+  - unparsable_file_name
+  facts:
+    dob: '1990-12-05'
+    civil_id: '99000108'
+    nationality: OM
+    ielts_overall: 6.5
+    bachelor_gpa: 3.30/4.00
+    master_gpa: 3.50/4.00
+  files:
+  - file: 900108_e38817bc-632f-5a77-b75c-b418b383bab8civil_id.jpg
+    slot: null
+    original_name: civil_id.jpg
+    real_format: jpeg
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: NATIONAL_ID
+    pages:
+    - page: 1
+      page_type: NATIONAL_ID
+      values:
+        holder_name_en: HUDA ABDULLAH AL RAWAHI
+        holder_name_ar: هدى عبدالله الرواحي
+        civil_id_number: '99000108'
+        date_of_birth: 05/12/1990
+        nationality: OMANI
+      traps:
+        date_of_birth:
+        - 14/02/2029
+  - file: 900108_515ba51d-c3ae-5a70-90e9-a053f6b51246photo.jpg
+    slot: null
+    original_name: photo.jpg
+    real_format: jpeg
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: PHOTO
+    pages:
+    - page: 1
+      page_type: PHOTO
+      values: {}
+  - file: 900108_Bachelor491f111c-fda9-507a-9f1c-6cbf6c44de0bBA.pdf
+    slot: Bachelor
+    original_name: BA.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: BACHELOR_CERT
+    pages:
+    - page: 1
+      page_type: DEGREE_CERTIFICATE
+      values:
+        holder_name_en: Huda Abdullah Al Rawahi
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Arts
+          major: English Language
+          institution: Northbay College of Applied Sciences
+          institution_country: Sultanate of Oman
+          award_date: 20 June 2012
+          gpa: '3.30'
+          gpa_scale: '4.00'
+  - file: 900108_Bachelor_Tanscript_cb518be7-9b93-5dc4-9916-2d1855c48718BA_transcript.pdf
+    slot: Bachelor_Tanscript_
+    original_name: BA_transcript.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      - 2
+      doc_type: BACHELOR_TRANSCRIPT
+    pages:
+    - page: 1
+      page_type: TRANSCRIPT
+      values:
+        holder_name_en: Huda Abdullah Al Rawahi
+        other_id_numbers:
+        - '20190108'
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Arts
+          major: English Language
+          institution: Northbay College of Applied Sciences
+      traps:
+        civil_id_number:
+        - '20190108'
+        gpa:
+        - '3.09'
+        - '3.38'
+        - '3.25'
+    - page: 2
+      page_type: TRANSCRIPT
+      values:
+        holder_name_en: Huda Abdullah Al Rawahi
+        other_id_numbers:
+        - '20190108'
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Arts
+          major: English Language
+          institution: Northbay College of Applied Sciences
+          award_date: 20 June 2012
+          gpa: '3.30'
+          gpa_scale: '4.00'
+      traps:
+        civil_id_number:
+        - '20190108'
+        gpa:
+        - '3.42'
+        - '3.21'
+        - '3.45'
+  - file: 900108_Master96f32db0-2a1e-546f-b69f-b3f9f861d64cMA_certificate.pdf
+    slot: Master
+    original_name: MA_certificate.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: UNREADABLE
+    pages: []
+    flags:
+    - unreadable
+    note: truncated, corrupt PDF
+  - file: 900108_Master_Tanscript_38a84c56-6828-5398-bc61-b5131d849761MA_transcript.pdf
+    slot: Master_Tanscript_
+    original_name: MA_transcript.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: MASTER_TRANSCRIPT
+    pages:
+    - page: 1
+      page_type: TRANSCRIPT
+      values:
+        holder_name_en: Huda Abdullah Al Rawahi
+        other_id_numbers:
+        - '20190108'
+        degrees:
+        - degree_level: MASTER
+          degree_title: Master of Arts
+          major: Teaching English to Speakers of Other Languages
+          institution: Kinabalu Metropolitan University
+          award_date: 30 August 2019
+          gpa: '3.50'
+          gpa_scale: '4.00'
+      traps:
+        civil_id_number:
+        - '20190108'
+        gpa:
+        - '3.29'
+        - '3.58'
+        - '3.45'
+        - '3.62'
+        - '3.41'
+        - '3.65'
+  - file: scan 2.pdf
+    slot: null
+    original_name: null
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: CV
+    pages:
+    - page: 1
+      page_type: CV
+      values:
+        holder_name_en: Huda Abdullah Al Rawahi
+        date_of_birth: 05/12/1990
+        nationality: Omani
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Arts
+          major: English Language
+          institution: Northbay College of Applied Sciences
+          institution_country: Sultanate of Oman
+          award_date: '2012'
+          gpa: '3.30'
+          gpa_scale: '4.00'
+        - degree_level: MASTER
+          degree_title: Master of Arts
+          major: Teaching English to Speakers of Other Languages
+          institution: Kinabalu Metropolitan University
+          institution_country: Malaysia
+          award_date: '2019'
+          gpa: '3.50'
+          gpa_scale: '4.00'
+        employment:
+          current_employer: University of Technology and Applied Sciences
+          current_position: Laboratory Technician
+          branch: Rustaq
+      traps:
+        institution:
+        - University of Technology and Applied Sciences
+    flags:
+    - filename_unparsed
+  - file: 900108_IELTS7b1b52aa-2b7f-5d97-a30f-eb7368beaf0eIELTS.pdf
+    slot: IELTS
+    original_name: IELTS.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: IELTS_TRF
+    pages:
+    - page: 1
+      page_type: IELTS_TRF
+      values:
+        holder_name_en: HUDA ABDULLAH AL RAWAHI
+        other_id_numbers:
+        - 000108
+        date_of_birth: 05/12/1990
+        nationality: OMAN
+        english_test:
+          name: IELTS
+          overall: '6.5'
+          listening: '6.5'
+          reading: '6.5'
+          writing: '6.5'
+          speaking: '7.0'
+          test_date: 02/06/2025
+          module: ACADEMIC
+      traps:
+        civil_id_number:
+        - 000108
+        date_of_birth:
+        - 02/06/2025
+  - file: 900108_65cd1a9d-9d9d-505b-952a-b003308f71eecompletion_letter.pdf
+    slot: null
+    original_name: completion_letter.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: GRADUATION_LETTER
+    pages:
+    - page: 1
+      page_type: GRADUATION_LETTER
+      values:
+        holder_name_en: Huda Abdullah Al Rawahi
+        other_id_numbers:
+        - '20190108'
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Arts
+          major: English Language
+          institution: Northbay College of Applied Sciences
+          institution_country: Sultanate of Oman
+          award_date: 20 June 2012
+          gpa: '3.30'
+          gpa_scale: '4.00'
+        - degree_level: MASTER
+          degree_title: Master of Arts
+          major: Teaching English to Speakers of Other Languages
+          institution: Kinabalu Metropolitan University
+          institution_country: Malaysia
+          award_date: 30 August 2019
+          gpa: '3.50'
+          gpa_scale: '4.00'
+      traps:
+        civil_id_number:
+        - '20190108'
+        award_date:
+        - 09/09/2019
+    scenarios:
+    - page_with_two_degrees

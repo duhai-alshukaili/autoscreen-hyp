@@ -6,8 +6,9 @@ Pydantic v2 models shared across stages, in `src/autoscreen/models.py`. Field li
 |---|---|---|
 | `RegisterRow` | sno, candidate_name, register_id, country, english_self_reported, job_code, specialization, job_type, program_code | Stage 0 |
 | `SourceFile` | file_id, applicant_folder, rel_path, sha256, size, ext, real_format, application_number, slot_label, upload_uuid, original_name, duplicate_of, flags | Stage 0 |
-| `PageImage` | file_id, page, png_paths, image_size, source_size, rotation, orientation_confidence, flags, text_layer | Stage 0 |
+| `PageImage` | file_id, page, png_paths (reader, transcriber), image_size, source_size, rotation, orientation_confidence, flags, text_layer | Stage 0 |
 | `ModelCall` | model, digest, prompt_id, prompt_version, options, cache_key, outcome (ok, read_failed), raw_response, seconds | Model client |
+| `PageValues` | the schema in `01-first-reading.md`, step 1.1: doc_type, person fields, degrees, english_test, equivalency, employment | Stages 1 and 2 |
 | `Transcription` | file_id, page, model, text, flags, seconds | Stage 1 |
 | `PageReading` | file_id, page, role (first, image_reading_1, second), route (image, text_layer, arabic), models, prompt_versions, values, outcome (ok, read_failed) | Stages 1 and 2 |
 | `Applicant` | applicant_id (application number), route, folder_name, register_row, files, link_score, issues | Stage 0 |
@@ -19,9 +20,17 @@ Pydantic v2 models shared across stages, in `src/autoscreen/models.py`. Field li
 | `ApplicantFacts` | identity (names, civil_id, dob, nationality), degrees, english, employment, register_checks, conflicts | Stage 3 |
 | `RuleResult` | rule_id, status, reason, evidence refs, params_used, confidence | Stage 4 |
 | `Screening` | applicant_id, classification, summary_reason, rule_results, blocking_issues | Stage 4 |
-| `Issue` | applicant_id, stage, code, message, severity (info, warn, block) | All |
+| `Issue` | applicant_id (empty for the whole run), stage (0 to 5), code, message, severity (info, warn, block) | All |
 | `RunManifest` | see Stage 5 | Stage 5 |
 
-Enums: `DocType`, `Confidence` (HIGH, MEDIUM, LOW, CONFLICT), `RuleStatus` (PASS, FAIL, UNKNOWN, NOT_ASSESSED), `Classification` (ELIGIBLE, INELIGIBLE, NEEDS_REVIEW), `Route`, `JobType`.
+Enums: `PageType`, `DocType`, `DegreeLevel`, `Confidence` (HIGH, MEDIUM, LOW, CONFLICT), `RuleStatus` (PASS, FAIL, UNKNOWN, NOT_ASSESSED), `Classification` (ELIGIBLE, INELIGIBLE, NEEDS_REVIEW), `Route`, `JobType`.
 
-All models are immutable (`frozen=True`) and serialize with sorted keys.
+All models are immutable (`frozen=True`), reject unknown fields, and serialize with sorted keys.
+
+## Rules the models enforce
+
+- **Two type lists.** `PageType` holds the 12 values a reader may return for a page. `DocType` is the type of a whole document, set in Stage 3. It has the same 12, plus the types with a level (`BACHELOR_CERT`, `BACHELOR_TRANSCRIPT`, and the same for `MASTER` and `PHD`) and `UNREADABLE`. A document stays `DEGREE_CERTIFICATE` or `TRANSCRIPT` when its degree level is not `HIGH`.
+- **A failed read is not an empty page.** A `PageReading` with outcome `read_failed` cannot hold values, and one with outcome `ok` must hold them.
+- **Null must be stated.** Every key in `PageValues` and its parts is required, though it may be null. If a model leaves a key out, validation fails and the client treats it as "schema ignored". It is not read as "the page does not show this".
+- **Printed values are text.** `raw` is always a string, including GPAs and bands. `is_ukvi` holds the printed UKVI wording, or null. `degree_level` and `doc_type` are categories with no `raw` or `label`, and `mrz_lines` is a list of strings.
+- **Confidence is a level, never a number.** `RuleResult.confidence` is empty when no value was available or the rule is not assessed.
