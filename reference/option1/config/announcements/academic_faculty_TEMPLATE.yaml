@@ -1,0 +1,15 @@
+# Academic Faculty Positions (external candidates): TEMPLATE ONLY.
+#
+# The criteria have not been supplied. Do not add rules or required documents until they are
+# (docs/open-questions.md item 11). Files named *TEMPLATE* are never loaded by the pipeline.
+announcement_id: academic_faculty_TEMPLATE
+route: ACADEMIC_FACULTY
+version: "0.0-template"
+status: TEMPLATE
+announcement_date: null
+application_open: null
+application_close: null
+source_document: null
+job_types: {}
+rules: []
+required_documents: []

@@ -1,0 +1,42 @@
+# Internal Replacement (internal vacancies) announcement, 31 August 2025.
+#
+# STUB: Stage 1 reads `required_documents`. Stage 3 fills `job_types` and `rules` from
+# docs/specs/criteria-catalogue.md.
+announcement_id: internal_replacement_2025-08-31
+route: INTERNAL_REPLACEMENT
+version: "0.1-stub"
+status: STUB
+announcement_date: 2025-08-31
+application_open: 2025-08-17
+application_close: 2025-08-28
+source_document: Internal_Vacancies_Ad_EN.docx
+job_types: {}
+rules: []
+
+# Stage 1 inventory (criteria-catalogue.md): NATIONAL_ID; bachelor's and master's certificate
+# (or equivalency) and transcript; PhD documents for Assistant Professor; IELTS_TRF or accepted
+# equivalent. Whether an equivalency decision may stand in for a certificate is open
+# question 12; until answered, accept_equivalency is false.
+required_documents:
+  - name: national_id
+    any_of: [NATIONAL_ID]
+  - name: bachelor_certificate
+    any_of: [BACHELOR_CERT, GRADUATION_LETTER]
+    accept_equivalency: false
+  - name: bachelor_transcript
+    any_of: [BACHELOR_TRANSCRIPT]
+  - name: master_certificate
+    any_of: [MASTER_CERT]
+    accept_equivalency: false
+  - name: master_transcript
+    any_of: [MASTER_TRANSCRIPT]
+  - name: phd_certificate
+    any_of: [PHD_CERT]
+    accept_equivalency: false
+    job_types: [Assistant Professor]
+  - name: phd_transcript
+    any_of: [PHD_TRANSCRIPT]
+    job_types: [Assistant Professor]
+  - name: english_proof
+    any_of: [IELTS_TRF, TOEFL_REPORT]
+    note: which equivalents to IELTS are accepted is open question 7

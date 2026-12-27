@@ -1,0 +1,30 @@
+# Lecturer Preparation Programme announcement, 31 August 2025.
+#
+# STUB: Stage 1 reads `required_documents`. Stage 3 fills `job_types` and `rules` from
+# docs/specs/criteria-catalogue.md. Dates are from the catalogue; the application window is
+# not stated there, so it stays empty.
+announcement_id: lecturer_prep_2025-08-31
+route: LECTURER_PREP
+version: "0.1-stub"
+status: STUB
+announcement_date: 2025-08-31
+application_open: null
+application_close: null
+source_document: Lecturer_Preparation_Program_Announcement_EN.docx
+job_types: {}
+rules: []
+
+# Stage 1 inventory (criteria-catalogue.md): NATIONAL_ID; BACHELOR_CERT or GRADUATION_LETTER;
+# BACHELOR_TRANSCRIPT; IELTS_TRF or TOEFL_REPORT unless exempt. Stage 1 does not judge the
+# exemption: a missing English proof is reported, and Stage 3 decides what it means.
+required_documents:
+  - name: national_id
+    any_of: [NATIONAL_ID]
+  - name: bachelor_certificate
+    any_of: [BACHELOR_CERT, GRADUATION_LETTER]
+    accept_equivalency: false   # open question 12
+  - name: bachelor_transcript
+    any_of: [BACHELOR_TRANSCRIPT]
+  - name: english_proof
+    any_of: [IELTS_TRF, TOEFL_REPORT]
+    note: graduates of the exempt countries may lack this; Stage 3 decides (LP-ENG)

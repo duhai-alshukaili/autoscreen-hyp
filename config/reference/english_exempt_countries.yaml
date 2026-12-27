@@ -1,0 +1,17 @@
+# Countries whose graduates are exempt from the English test (if they graduated recently).
+#
+# Used by: rule LP-ENG.
+# Source: Lecturer Preparation Programme announcement, 31 August 2025
+# (docs/source/LECTURER_PREP_Criteria.txt): "Graduates of English-speaking countries
+# (UK, USA, Canada, Ireland, Australia, New Zealand) are exempt, provided graduation was
+# within the last two years." The list is quoted from the announcement, not invented.
+# The committee confirms it; the two-year window is a rule param in the announcement YAML.
+status: FROM_ANNOUNCEMENT
+source: "Lecturer_Preparation_Program_Announcement_EN.docx; LECTURER_PREP_Criteria.txt (2025-08-31)"
+countries:
+  - {code: GB, name: United Kingdom}
+  - {code: US, name: United States}
+  - {code: CA, name: Canada}
+  - {code: IE, name: Ireland}
+  - {code: AU, name: Australia}
+  - {code: NZ, name: New Zealand}
