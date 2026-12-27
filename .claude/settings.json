@@ -1,0 +1,33 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./data/**)",
+      "Edit(./data/**)",
+      "Read(./runs/**)",
+      "Edit(./runs/**)",
+      "Read(./trials/**)",
+      "Edit(./trials/**)",
+      "Edit(./reference/**)",
+      "Read(./.cache/**)",
+      "Read(./.env)",
+      "WebFetch",
+      "Bash(curl *)",
+      "Bash(wget *)",
+      "Bash(git push *)"
+    ],
+    "ask": [
+      "Bash(uv add *)",
+      "Bash(pip install *)",
+      "Bash(uv run tools/check_ollama.py *)",
+      "Bash(uv run tools/score_trial.py *)"
+    ],
+    "allow": [
+      "Bash(uv run pytest *)",
+      "Bash(uv run ruff *)",
+      "Bash(uv run mypy *)",
+      "Bash(uv sync)",
+      "Bash(git status)",
+      "Bash(git diff *)"
+    ]
+  }
+}

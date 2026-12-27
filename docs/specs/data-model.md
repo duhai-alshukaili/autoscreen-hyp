@@ -1,0 +1,27 @@
+# Data model
+
+Pydantic v2 models shared across stages, in `src/autoscreen/models.py`. Field lists below are the contract; keep this file and the code in sync.
+
+| Model | Key fields | Produced by |
+|---|---|---|
+| `RegisterRow` | sno, candidate_name, register_id, country, english_self_reported, job_code, specialization, job_type, program_code | Stage 0 |
+| `SourceFile` | file_id, applicant_folder, rel_path, sha256, size, ext, real_format, application_number, slot_label, upload_uuid, original_name, duplicate_of, flags | Stage 0 |
+| `PageImage` | file_id, page, png_paths, image_size, source_size, rotation, orientation_confidence, flags, text_layer | Stage 0 |
+| `ModelCall` | model, digest, prompt_id, prompt_version, options, cache_key, outcome (ok, read_failed), raw_response, seconds | Model client |
+| `Transcription` | file_id, page, model, text, flags, seconds | Stage 1 |
+| `PageReading` | file_id, page, role (first, image_reading_1, second), route (image, text_layer, arabic), models, prompt_versions, values, outcome (ok, read_failed) | Stages 1 and 2 |
+| `Applicant` | applicant_id (application number), route, folder_name, register_row, files, link_score, issues | Stage 0 |
+| `Document` | doc_id, file_id, pages, doc_type, degree_level, slot_label, flags | Stage 3 |
+| `Inventory` | applicant_id, required (type to status), extras, unknowns, issues | Stage 3 |
+| `FieldValue` | field, degree_level, value, scale, doc_id, page, first (raw, label), second (raw, label), third (raw), checks (id, passed), confidence, flags, notes | Stage 3 |
+| `DegreeFacts` | level, title, major, field_code, institution, country, award_date, gpa_raw, gpa_scale, gpa_4, has_equivalency, supporting_docs | Stage 3 |
+| `EnglishFacts` | test, overall, sections, test_date, is_ukvi, module, doc_id | Stage 3 |
+| `ApplicantFacts` | identity (names, civil_id, dob, nationality), degrees, english, employment, register_checks, conflicts | Stage 3 |
+| `RuleResult` | rule_id, status, reason, evidence refs, params_used, confidence | Stage 4 |
+| `Screening` | applicant_id, classification, summary_reason, rule_results, blocking_issues | Stage 4 |
+| `Issue` | applicant_id, stage, code, message, severity (info, warn, block) | All |
+| `RunManifest` | see Stage 5 | Stage 5 |
+
+Enums: `DocType`, `Confidence` (HIGH, MEDIUM, LOW, CONFLICT), `RuleStatus` (PASS, FAIL, UNKNOWN, NOT_ASSESSED), `Classification` (ELIGIBLE, INELIGIBLE, NEEDS_REVIEW), `Route`, `JobType`.
+
+All models are immutable (`frozen=True`) and serialize with sorted keys.

@@ -1,0 +1,29 @@
+# Accepted values for `classification`. Anything else is rejected and flagged (CHK-CLASS).
+# This is a starting list, not an approved one. The committee should confirm it.
+# Listing a class here gives it no GPA value. Conversions belong in gpa_scales.yaml.
+en:
+  - First Class
+  - First Class Honours
+  - Upper Second Class
+  - Second Class, Division One
+  - Second Class, Upper Division
+  - Lower Second Class
+  - Second Class, Division Two
+  - Second Class, Lower Division
+  - Third Class
+  - Distinction
+  - Merit
+  - Pass
+  - Excellent
+  - Very Good
+  - Good
+ar:
+  - امتياز
+  - ممتاز
+  - جيد جدا
+  - جيد
+  - مقبول
+rejected:
+  - Graduated
+  - Regular
+  - Dean's List

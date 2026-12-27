@@ -1,0 +1,18 @@
+# Applicant data and anything derived from it
+data/
+autoscreen-data/
+runs/
+trials/
+.cache/
+*.xlsx
+!tests/fixtures/**/*.xlsx
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.env

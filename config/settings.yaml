@@ -1,0 +1,38 @@
+# AutoScreen Option 4 settings, chosen from three trials on 27 December 2026.
+
+ollama:
+  base_url: http://192.168.0.161:11434   # must be a private address; the client refuses anything else
+  min_version: 0.34.1
+  num_ctx: 8192                          # sized for one RTX 4060 with 8 GB
+  timeout_seconds: 900
+  seed: 1
+
+models:
+  first_reader: qwen3-vl:8b-instruct     # reads every page image first
+  second_reader: gemma4:e2b              # rereads every page image without seeing the first answer
+  arabic_transcriber: nuqta-ocr          # writes out Arabic pages; built as in SETUP.md, step 1
+  arabic_field_reader: gemma4:e2b        # picks fields from that text; compare with qwen3-vl:8b-instruct at the checkpoint
+
+arabic_route:
+  # A page takes the Arabic route when the first reading has Arabic letters or digits in any of these.
+  trigger_fields: [degree_title, major, institution, award_date]
+  # If true, a differing first reading blocks HIGH on Arabic pages. See 03-cross-check.md, step 3.5.
+  first_reader_can_veto: false
+
+orientation:
+  tesseract_min_confidence: 1.0          # below this, leave the page as it is and flag orientation_unsure
+
+image:
+  reader_long_edge_px: 2000
+  transcriber_pixels: 2400000            # page size the OCR model was trained on, per its model card
+  small_source_px: 700                   # below this, the page is flagged low_resolution
+
+pages:
+  max_pages_per_file: 10
+  text_layer_min_words: 20
+
+linking:
+  name_match_min: 90                     # rapidfuzz token-set ratio, folder name against register
+
+paths:
+  cache: .cache

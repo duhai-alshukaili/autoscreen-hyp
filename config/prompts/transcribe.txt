@@ -1,0 +1,1 @@
+Transcribe the Arabic text in this image exactly as written. Include only the diacritics (tashkeel) that are visible in the image.

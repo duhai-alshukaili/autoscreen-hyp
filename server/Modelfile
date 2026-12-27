@@ -1,0 +1,7 @@
+FROM ./nuqta-ocr-4b-Q4_K_M.gguf
+FROM ./nuqta-ocr-4b-mmproj-f16.gguf
+RENDERER qwen3.5
+PARSER qwen3.5
+PARAMETER temperature 0
+PARAMETER repeat_penalty 1.0
+PARAMETER num_ctx 8192
