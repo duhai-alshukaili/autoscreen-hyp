@@ -13,9 +13,11 @@ from __future__ import annotations
 import json
 from datetime import datetime
 from enum import StrEnum
-from typing import Any, Self
+from typing import Any, Generic, Self, TypeVar
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+M = TypeVar("M", bound=BaseModel)
 
 
 class AutoScreenModel(BaseModel):
@@ -221,9 +223,29 @@ class Applicant(AutoScreenModel):
     issues: tuple[Issue, ...] = ()
 
 
+class IngestResult(AutoScreenModel):
+    """Everything Stage 0 produces for one route. Later stages never open applicant files."""
+
+    route: Route
+    applicants: tuple[Applicant, ...] = ()  # sorted by register Sno, then folder name
+    pages: dict[str, tuple[PageImage, ...]] = Field(default_factory=dict)  # file_id -> pages
+    skipped_files: tuple[str, ...] = ()  # rel paths that are not applicant documents
+    register_rows_without_folder: tuple[RegisterRow, ...] = ()
+    issues: tuple[Issue, ...] = ()  # about the run, not one applicant
+
+
 # ---------------------------------------------------------------------------
 # Model client
 # ---------------------------------------------------------------------------
+
+
+class FailureKind(StrEnum):
+    """Why a page could not be read (docs/specs/llm-client.md, "Failures")."""
+
+    CUT_OFF = "cut_off"
+    SCHEMA_IGNORED = "schema_ignored"
+    EMPTY = "empty"
+    MODEL_ERROR = "model_error"
 
 
 class ModelCall(AutoScreenModel):
@@ -235,7 +257,29 @@ class ModelCall(AutoScreenModel):
     cache_key: str
     outcome: ReadOutcome
     raw_response: str
-    seconds: float = Field(ge=0)
+    seconds: float = Field(ge=0)  # of the original call, also when it came from the cache
+
+
+class TextRead(AutoScreenModel):
+    """A plain transcription."""
+
+    text: str
+    calls: tuple[ModelCall, ...]  # every attempt, in order
+
+
+class FieldsRead(AutoScreenModel, Generic[M]):
+    """An answer that follows the schema."""
+
+    values: M
+    calls: tuple[ModelCall, ...]
+
+
+class ReadFailure(AutoScreenModel):
+    """READ_FAILED: the page was not read. Never the same as "nothing is printed"."""
+
+    kind: FailureKind
+    detail: str  # names fields and codes, never values from the page
+    calls: tuple[ModelCall, ...]
 
 
 # ---------------------------------------------------------------------------

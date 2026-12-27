@@ -12,6 +12,9 @@ Pydantic v2 models shared across stages, in `src/autoscreen/models.py`. Field li
 | `Transcription` | file_id, page, model, text, flags, seconds | Stage 1 |
 | `PageReading` | file_id, page, role (first, image_reading_1, second), route (image, text_layer, arabic), models, prompt_versions, values, outcome (ok, read_failed) | Stages 1 and 2 |
 | `Applicant` | applicant_id (application number), route, folder_name, register_row, files, link_score, issues | Stage 0 |
+| `IngestResult` | route, applicants, pages (file_id to `PageImage` list), skipped_files, register_rows_without_folder, issues | Stage 0 |
+| `TextRead`, `FieldsRead` | text or values, calls (every attempt) | Model client |
+| `ReadFailure` | kind (cut_off, schema_ignored, empty, model_error), detail, calls | Model client |
 | `Document` | doc_id, file_id, pages, doc_type, degree_level, slot_label, flags | Stage 3 |
 | `Inventory` | applicant_id, required (type to status), extras, unknowns, issues | Stage 3 |
 | `FieldValue` | field, degree_level, value, scale, doc_id, page, first (raw, label), second (raw, label), third (raw), checks (id, passed), confidence, flags, notes | Stage 3 |

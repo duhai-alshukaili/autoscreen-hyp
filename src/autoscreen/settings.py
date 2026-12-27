@@ -8,10 +8,10 @@ client, which resolves it.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Self
 
 import yaml
-from pydantic import AfterValidator, Field
+from pydantic import AfterValidator, Field, model_validator
 
 from autoscreen.models import AutoScreenModel, DegreeReading
 
@@ -39,8 +39,18 @@ class OllamaSettings(AutoScreenModel):
     base_url: str = Field(pattern=r"^https?://[^/\s]+/?$")
     min_version: str = Field(pattern=r"^\d+\.\d+\.\d+$")
     num_ctx: int = Field(ge=1)
+    num_predict_reader: int = Field(ge=1)
+    num_predict_transcriber: int = Field(ge=1)
     timeout_seconds: float = Field(gt=0)
+    connect_timeout_seconds: float = Field(gt=0)
+    keep_alive: str = Field(pattern=r"^\d+[smh]$")
     seed: int
+
+    @model_validator(mode="after")
+    def _answer_fits_context(self) -> Self:
+        if max(self.num_predict_reader, self.num_predict_transcriber) >= self.num_ctx:
+            raise ValueError("num_predict must be smaller than num_ctx, which also holds the page")
+        return self
 
 
 class ModelSettings(AutoScreenModel):
@@ -63,6 +73,13 @@ class ImageSettings(AutoScreenModel):
     reader_long_edge_px: int = Field(ge=1)
     transcriber_pixels: int = Field(ge=1)
     small_source_px: int = Field(ge=1)
+    retry_long_edge_px: int = Field(ge=1)
+
+    @model_validator(mode="after")
+    def _retry_is_smaller(self) -> Self:
+        if self.retry_long_edge_px >= self.reader_long_edge_px:
+            raise ValueError("retry_long_edge_px must be smaller than reader_long_edge_px")
+        return self
 
 
 class PagesSettings(AutoScreenModel):

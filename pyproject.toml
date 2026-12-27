@@ -65,7 +65,8 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 norecursedirs = ["reference", "tools", ".venv"]
-addopts = "-ra"
+# The real-server tests take minutes, so they run only when asked for: -m ollama overrides this.
+addopts = "-ra -m 'not ollama'"
 markers = ["ollama: uses the real Ollama server, on synthetic fixtures only"]
 
 [tool.coverage.run]

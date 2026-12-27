@@ -4,7 +4,11 @@ ollama:
   base_url: http://192.168.0.161:11434   # must be a private address; the client refuses anything else
   min_version: 0.34.1
   num_ctx: 8192                          # sized for one RTX 4060 with 8 GB
+  num_predict_reader: 2048               # longest answer, in tokens; as in the trials
+  num_predict_transcriber: 4096          # a full page of text is longer; as in the trials
   timeout_seconds: 900
+  connect_timeout_seconds: 10
+  keep_alive: 10m                        # keeps a model loaded between pages of one round
   seed: 1
 
 models:
@@ -26,6 +30,7 @@ image:
   reader_long_edge_px: 2000
   transcriber_pixels: 2400000            # page size the OCR model was trained on, per its model card
   small_source_px: 700                   # below this, the page is flagged low_resolution
+  retry_long_edge_px: 1400               # one retry at this size when a reader's answer is cut off
 
 pages:
   max_pages_per_file: 10
