@@ -1,0 +1,16 @@
+# Printed forms of a country or nationality. Listed are Oman, the six countries of
+# english_exempt_countries.yaml, and the countries in gpa_scales.yaml. Any other country stays
+# unmapped, so a rule that depends on it gives UNKNOWN. Forms compare without case, diacritics and
+# alef forms.
+countries:
+  - {code: OM, code3: OMN, forms: [Oman, Omani, Sultanate of Oman, OM, OMN, عمان, عماني, عمانية, سلطنة عمان]}
+  - {code: GB, code3: GBR, forms: [United Kingdom, UK, U.K., Great Britain, England, Scotland, Wales, Northern Ireland, British, GBR, المملكة المتحدة, بريطانيا]}
+  - {code: US, code3: USA, forms: [United States, United States of America, USA, U.S.A., American, الولايات المتحدة, الولايات المتحدة الأمريكية]}
+  - {code: CA, code3: CAN, forms: [Canada, Canadian, CAN, كندا]}
+  - {code: IE, code3: IRL, forms: [Ireland, Republic of Ireland, Irish, IRL, أيرلندا]}
+  - {code: AU, code3: AUS, forms: [Australia, Australian, AUS, أستراليا]}
+  - {code: NZ, code3: NZL, forms: [New Zealand, New Zealander, NZL, نيوزيلندا]}
+  - {code: MY, code3: MYS, forms: [Malaysia, Malaysian, MYS, ماليزيا]}
+  - {code: IN, code3: IND, forms: [India, Indian, IND, الهند]}
+  - {code: EG, code3: EGY, forms: [Egypt, Arab Republic of Egypt, Egyptian, EGY, مصر, جمهورية مصر العربية]}
+  - {code: JO, code3: JOR, forms: [Jordan, Hashemite Kingdom of Jordan, Jordanian, JOR, الأردن, المملكة الأردنية الهاشمية]}

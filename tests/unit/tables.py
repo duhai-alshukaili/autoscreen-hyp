@@ -14,8 +14,14 @@ REFERENCE = Reference.model_validate(
             "date_of_birth": ["graduation", "expiry", "تخرج"],
         },
         "countries": [
-            {"code": "OM", "code3": "OMN", "forms": ["Oman", "Omani", "عماني", "سلطنة عمان"]},
+            {
+                "code": "OM",
+                "code3": "OMN",
+                "forms": ["Oman", "Omani", "Sultanate of Oman", "عماني", "سلطنة عمان"],
+            },
             {"code": "GB", "code3": "GBR", "forms": ["United Kingdom"]},
+            {"code": "AU", "code3": "AUS", "forms": ["Australia"]},
+            {"code": "CA", "code3": "CAN", "forms": ["Canada"]},
         ],
         "sources": {
             "person": {
@@ -29,6 +35,7 @@ REFERENCE = Reference.model_validate(
                 "gpa_scale": [TRANSCRIPT, CERT, LETTER, "EQUIVALENCY"],
             },
             "english_test": ["IELTS_TRF", "TOEFL_REPORT"],
+            "award": [CERT, LETTER, "EQUIVALENCY"],
             "employment": ["CV"],
             "name_checked": ["NATIONAL_ID", *OFFICIAL, "IELTS_TRF"],
         },
@@ -37,6 +44,16 @@ REFERENCE = Reference.model_validate(
             "Bachelor_Tanscript_": ["BACHELOR_TRANSCRIPT", TRANSCRIPT],
             "IELTS": ["IELTS_TRF"],
         },
-        "degree_classes": ["very good", "first class honours", "جيد جدا", "امتياز"],
+        "english_names": {
+            "PTE": ["PTE", "Pearson Test of English"],
+            "CAMBRIDGE": ["C1 Advanced"],
+        },
+        "degree_classes": [
+            "very good",
+            "first class honours",
+            "upper second class honours",
+            "جيد جدا",
+            "امتياز",
+        ],
     }
 )

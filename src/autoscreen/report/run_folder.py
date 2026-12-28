@@ -1,4 +1,4 @@
-"""Write the outcome of Stages 0 to 3. Every file here holds applicant data."""
+"""Write the outcome of Stages 0 to 4. Every file here holds applicant data."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import re
 from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 
+from autoscreen.announcement import Rule
 from autoscreen.models import (
     ApplicantCheck,
     ApplicantFacts,
@@ -29,6 +30,11 @@ FIELD_COLUMNS = (
 _DOCUMENTS = ("applicant", "file", "pages", "type", "level", "slot", "flags")
 _ISSUES = ("applicant", "stage", "severity", "code", "message")
 _REQUIRED = ("applicant", "requirement", "status")
+_SCREENING = ("sno", "applicant", "name", "job_type", "classification", "summary_reason")
+_RULES = (
+    *("applicant", "rule", "title", "severity", "status", "reason", "confidence"),
+    *("value", "printed", "file", "page"),
+)
 
 
 def write_run(
@@ -37,6 +43,7 @@ def write_run(
     issues: Sequence[Issue],
     info: Mapping[str, object],
     ref: Reference,
+    rules: Sequence[Rule] = (),
 ) -> None:
     """``folder`` must not exist: an earlier run is never overwritten."""
     (folder / "applicants").mkdir(parents=True)
@@ -65,6 +72,11 @@ def write_run(
         _ISSUES,
         ((i.applicant_id or "", i.stage, i.severity.value, i.code, i.message) for i in every),
     )
+    if rules:
+        _table(folder / "screening.csv", _SCREENING, (_verdict(a) for a in applicants))
+        by_id = {r.id: r for r in rules}
+        rows = (row for a in applicants for row in _rule_rows(a, by_id, ref))
+        _table(folder / "rules.csv", _RULES, rows)
     text = json.dumps(info, indent=2, sort_keys=True, ensure_ascii=False)
     (folder / "run.json").write_text(text + "\n", encoding="utf-8")
 
@@ -74,6 +86,34 @@ def _table(path: Path, header: Sequence[str], rows: Iterable[Sequence[object]]) 
         writer = csv.writer(handle)
         writer.writerow(header)
         writer.writerows(rows)
+
+
+def _verdict(check: ApplicantCheck) -> Sequence[object]:
+    row, done = check.applicant.register_row, check.screening
+    return (
+        *(row.sno if row else "", check.applicant.applicant_id),
+        row.candidate_name if row else check.applicant.folder_name,
+        row.job_type.value if row and row.job_type else "",
+        *((done.classification.value, done.summary_reason) if done else ("", "")),
+    )
+
+
+def _rule_rows(
+    check: ApplicantCheck, rules: Mapping[str, Rule], ref: Reference
+) -> Iterable[Sequence[object]]:
+    """One row for each value a rule rests on, and one for a rule without any."""
+    paths = {f.file_id: f.rel_path for f in check.applicant.files}
+    file_of = {d.doc_id: paths[d.file_id] for d in check.documents}
+    for r in check.screening.rule_results if check.screening else ():
+        rule = rules[r.rule_id]
+        level = r.confidence.value if r.confidence else ""
+        start = (check.applicant.applicant_id, r.rule_id, rule.title, rule.severity.value)
+        for v in r.evidence or (None,):
+            seen = ("", "", "", "")
+            if v is not None:
+                both = " | ".join(dict.fromkeys(s.raw for s in (v.first, v.second) if s and s.raw))
+                seen = (v.value or "", used_text(v, ref) or both, file_of[v.doc_id], str(v.page))
+            yield (*start, r.status.value, r.reason, level, *seen)
 
 
 def _documents(check: ApplicantCheck) -> Iterable[Sequence[object]]:

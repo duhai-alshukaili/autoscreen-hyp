@@ -83,6 +83,12 @@ class PageInput:
         )
 
     @property
+    def may_hold_ielts(self) -> bool:
+        """Whether the IELTS scale applies. Other tests count to 90, 120 or 230."""
+        other = (PageType.OTHER_CERT, PageType.OTHER_CERT)
+        return PageType.TOEFL_REPORT not in self.types and self.types != other
+
+    @property
     def is_id_card(self) -> bool:
         return self.may_be((PageType.NATIONAL_ID,))
 
@@ -191,7 +197,7 @@ def _check(pair: _Pair, raw: ReadValue, own_scale: str | None, page: PageInput, 
     if name in checks.DATES:
         cfg = known.settings.checks
         out[checks.RANGE] = checks.date_in_range(name, printed, known.today, cfg)
-    if name in checks.BANDS and PageType.TOEFL_REPORT not in page.types:
+    if name in checks.BANDS and page.may_hold_ielts:
         out[checks.RANGE] = checks.band_in_range(printed)
     if name == "civil_id_number" and not page.is_id_card and known.civil_id:
         out[checks.CIVIL_ID] = squash(plain(printed)) == known.civil_id
@@ -297,7 +303,7 @@ def compare(pair: _Pair, page: PageInput, known: Known, issues: list[Issue]) -> 
         field=pair.field,
         degree_level=pair.level,
         value=value,
-        scale="%" if pair.field == "gpa" and kept and "%" in (kept[0].raw.raw or "") else None,
+        scale="%" if pair.field == "gpa" and kept and _is_percent(kept[0]) else None,
         doc_id=page.doc_id,
         page=page.page,
         first=pair.first if pair.first and pair.first.raw else None,
@@ -307,6 +313,10 @@ def compare(pair: _Pair, page: PageInput, known: Known, issues: list[Issue]) -> 
         confidence=level,
         flags=tuple(sorted(flags)),
     )
+
+
+def _is_percent(side: _Side) -> bool:
+    return "%" in split_gpa(plain(side.raw.raw or ""))[0]
 
 
 # --- pairs of one page ------------------------------------------------------
@@ -404,14 +414,17 @@ def _group_pairs(page: PageInput) -> list[_Pair]:
     fits = [
         checks.ielts_mean_fits(v.english_test) if v and v.english_test else None for v in (a, b)
     ]
-    is_toefl = PageType.TOEFL_REPORT in page.types
     out = []
     for group, names in GROUPS.items():
         for name in names:
             full = f"{group}.{name}"
             results: tuple[tuple[str, bool], ...] = ()
             # One reading whose five bands add up confirms the overall band.
-            if full == "english_test.overall" and not is_toefl and any(f is not None for f in fits):
+            if (
+                full == "english_test.overall"
+                and page.may_hold_ielts
+                and any(f is not None for f in fits)
+            ):
                 results = ((checks.IELTS_MEAN, any(fits)),)
             sides = (value(a, group, name), value(b, group, name))
             third = value(c, group, name) if c else None

@@ -1,4 +1,4 @@
-"""Stages 0 to 3 for one route: files, both readings, and the cross-check of each applicant."""
+"""Stages 0 to 4 for one route: files, both readings, the cross-check, and the rules."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from autoscreen.ingest.pipeline import run_stage0
 from autoscreen.llm.client import OllamaClient
 from autoscreen.models import (
     ApplicantCheck,
+    Classification,
     Confidence,
     InventoryStatus,
     Issue,
@@ -20,11 +21,14 @@ from autoscreen.models import (
     PageReading,
     ReadingRole,
     ReadingRoute,
+    RuleStatus,
 )
 from autoscreen.read.common import ReadingPrompts, failure_issue
 from autoscreen.read.first import read_first
 from autoscreen.read.second import read_second
 from autoscreen.reference import Reference
+from autoscreen.rules.engine import screen
+from autoscreen.rules.tables import RuleTables
 from autoscreen.settings import Settings
 from autoscreen.verify.applicant import check_applicant
 from autoscreen.verify.compare import PageInput
@@ -46,6 +50,7 @@ def check_route(
     settings: Settings,
     prompts: ReadingPrompts,
     today: date,
+    tables: RuleTables | None = None,  # None: stop after Stage 3
 ) -> CheckRun:
     cache = Path(settings.paths.cache)
     with OllamaClient(settings, cache) as client:  # first: refuse a bad server at once
@@ -94,7 +99,11 @@ def check_route(
         inputs = {fid: [page_input(p) for p in _of(stage0.pages, fid)] for fid in sorted(own)}
         with_issues = applicant.model_copy(update={"issues": (*applicant.issues, *lost)})
         needs = announcement.required_documents
-        done.append(check_applicant(with_issues, inputs, needs, ref, settings, today))
+        checked = check_applicant(with_issues, inputs, needs, ref, settings, today)
+        if tables is not None:
+            verdict = screen(checked, announcement, tables)
+            checked = checked.model_copy(update={"screening": verdict})
+        done.append(checked)
 
     return CheckRun(tuple(done), stage0.issues, _counts(done, len(failures)), calls)
 
@@ -116,4 +125,17 @@ def _counts(done: list[ApplicantCheck], failures: int) -> dict[str, int]:
         **{f"required documents {s.value}": status[s] for s in InventoryStatus},
         "conflicts between documents": sum(len(a.facts.conflicts) for a in done),
         "issues": sum(len(a.issues) for a in done),
+        **_verdicts(done),
+    }
+
+
+def _verdicts(done: list[ApplicantCheck]) -> dict[str, int]:
+    screened = [a.screening for a in done if a.screening]
+    if not screened:
+        return {}
+    kinds = Counter(s.classification for s in screened)
+    rules = Counter(r.status for s in screened for r in s.rule_results)
+    return {
+        **{f"applicants {c.value}": kinds[c] for c in Classification},
+        **{f"rule results {s.value}": rules[s] for s in RuleStatus},
     }

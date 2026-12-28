@@ -1,13 +1,16 @@
 # Internal Replacement (internal vacancies) announcement, 31 August 2025.
 #
-# Only the required documents so far (criteria-catalogue.md). Phase 5 adds the rules.
+# Rule IDs and checks: docs/specs/criteria-catalogue.md and docs/specs/04-rules.md. The Arabic
+# original prevails over the English text quoted here.
 # accept_equivalency: an equivalency decision for that degree may stand in for the certificate.
 announcement_id: internal_replacement_2025-08-31
 route: INTERNAL_REPLACEMENT
+version: "1"
 announcement_date: 2025-08-31
 application_open: 2025-08-17
 application_close: 2025-08-28
 source_document: Internal_Vacancies_Ad_EN.docx
+job_types: [Lecturer, Assistant Professor]
 required_documents:
   - name: national_id
     any_of: [NATIONAL_ID]
@@ -31,3 +34,150 @@ required_documents:
   - name: english_proof
     any_of: [IELTS_TRF, TOEFL_REPORT]
     note: which equivalents to IELTS are accepted is open question 7
+
+rules:
+  - id: IR-NAT
+    title: Omani national
+    criterion_text: "The applicant must be an Omani national."
+    check: nationality_omani
+  - id: IR-AGE-L
+    title: Under 40
+    criterion_text: "Applicants for the position of Lecturer must not have reached the age of 40 at the time of application."
+    job_types: [Lecturer]
+    check: age_limit
+    params:
+      limit: 40
+      comparison: "<"
+      reference_date: 2025-08-28  # closing date; open question 3
+  - id: IR-AGE-AP
+    title: Under 50
+    criterion_text: "Applicants for the position of Assistant Professor must not have reached the age of 50 at the time of application."
+    job_types: [Assistant Professor]
+    check: age_limit
+    params:
+      limit: 50
+      comparison: "<"
+      reference_date: 2025-08-28  # closing date; open question 3
+  - id: IR-DEG-L
+    title: Holds the required degrees
+    criterion_text: "Applicants for the position of Lecturer must hold a Bachelor's degree and a Master's degree (or equivalent) with a cumulative GPA of not less than 3 out of 4 (or equivalent), from a higher education institution ranked within the top 50% internationally, based on QS, THE, or Shanghai rankings in the year of graduation."
+    job_types: [Lecturer]
+    check: degrees_held
+    params:
+      levels: [BACHELOR, MASTER]
+  - id: IR-DEG-AP
+    title: Holds the required degrees
+    criterion_text: "Applicants for the position of Assistant Professor must hold a Bachelor's degree, a Master's degree, and a PhD (or equivalent) from a higher education institution ranked within the top 50% internationally, based on QS, THE, or Shanghai rankings in the year of graduation."
+    job_types: [Assistant Professor]
+    check: degrees_held
+    params:
+      levels: [BACHELOR, MASTER, PHD]
+  - id: IR-GPA-L
+    title: GPA of at least 3 out of 4
+    criterion_text: "Applicants for the position of Lecturer must hold a Bachelor's degree and a Master's degree (or equivalent) with a cumulative GPA of not less than 3 out of 4 (or equivalent), from a higher education institution ranked within the top 50% internationally, based on QS, THE, or Shanghai rankings in the year of graduation."
+    job_types: [Lecturer]
+    check: min_gpa
+    params:
+      minimum: "3.00"
+      gpa_applies_to: [BACHELOR, MASTER]  # open question 2
+  - id: IR-RANK-L
+    title: Institutions in the top half of a world ranking
+    criterion_text: "Applicants for the position of Lecturer must hold a Bachelor's degree and a Master's degree (or equivalent) with a cumulative GPA of not less than 3 out of 4 (or equivalent), from a higher education institution ranked within the top 50% internationally, based on QS, THE, or Shanghai rankings in the year of graduation."
+    job_types: [Lecturer]
+    check: institution_ranked
+    params:
+      levels: [BACHELOR, MASTER]
+      rankings: [QS, THE, Shanghai]  # any one is enough; open question 8
+      top_share: "0.5"
+      edition_by: [named, released]  # both must agree; open question 13
+      country_must_match: true
+  - id: IR-RANK-AP
+    title: Institutions in the top half of a world ranking
+    criterion_text: "Applicants for the position of Assistant Professor must hold a Bachelor's degree, a Master's degree, and a PhD (or equivalent) from a higher education institution ranked within the top 50% internationally, based on QS, THE, or Shanghai rankings in the year of graduation."
+    job_types: [Assistant Professor]
+    check: institution_ranked
+    params:
+      levels: [BACHELOR, MASTER, PHD]
+      rankings: [QS, THE, Shanghai]  # any one is enough; open question 8
+      top_share: "0.5"
+      edition_by: [named, released]  # both must agree; open question 13
+      country_must_match: true
+  - id: IR-FIELD
+    title: Degrees in one field, or in fields taught at the branch
+    criterion_text: "All academic qualifications of the applicant must be in the same knowledge domain or specialization, or within the specializations/courses taught at the branch (Rustaq College of Education)."
+    check: same_field
+  - id: IR-ENG-L
+    title: IELTS of at least 6.0
+    criterion_text: "Proof of English proficiency must be provided through an IELTS certificate with a minimum score of 6.5 (or equivalent) for Assistant Professor, and a minimum score of 6.0 (or equivalent) for Lecturer."
+    job_types: [Lecturer]
+    check: english_proof
+    # max_test_age_years: not in the announcement. Decided by the project owner, 28 December 2026:
+    # the test must not be older than two years on the announcement date.
+    # Other tests count through english_equivalents.yaml, once approved (open question 7).
+    params:
+      reference_date: 2025-08-31
+      tests:
+        IELTS: {minimum: "6.0", highest: "9"}
+      max_test_age_years: 2
+      accept_equivalents: true
+  - id: IR-ENG-AP
+    title: IELTS of at least 6.5
+    criterion_text: "Proof of English proficiency must be provided through an IELTS certificate with a minimum score of 6.5 (or equivalent) for Assistant Professor, and a minimum score of 6.0 (or equivalent) for Lecturer."
+    job_types: [Assistant Professor]
+    check: english_proof
+    # max_test_age_years: not in the announcement. Decided by the project owner, 28 December 2026:
+    # the test must not be older than two years on the announcement date.
+    # Other tests count through english_equivalents.yaml, once approved (open question 7).
+    params:
+      reference_date: 2025-08-31
+      tests:
+        IELTS: {minimum: "6.5", highest: "9"}
+      max_test_age_years: 2
+      accept_equivalents: true
+  - id: IR-ENG-EN
+    title: IELTS of at least 7.0 for specializations related to English
+    criterion_text: "A minimum IELTS score of 7.0 (or equivalent) is required if the applied specialization is related to English."
+    note: "Not in the criteria file. Decided by the project owner, 28 December 2026: a full rule."
+    check: english_proof
+    # max_test_age_years: not in the announcement. Decided by the project owner, 28 December 2026:
+    # the test must not be older than two years on the announcement date.
+    # Other tests count through english_equivalents.yaml, once approved (open question 7).
+    params:
+      reference_date: 2025-08-31
+      tests:
+        IELTS: {minimum: "7.0", highest: "9"}
+      max_test_age_years: 2
+      accept_equivalents: true
+      only_if_english_related: true
+  - id: IR-ACCRED
+    title: Most recent degree accredited by the Ministry
+    criterion_text: "The most recent qualification must be officially accredited by the Ministry of Higher Education, Research and Innovation."
+    note: "Not in the criteria file. Decided by the project owner, 28 December 2026: a full rule; no decision found means review."
+    check: equivalency_present
+    params: {degree: HIGHEST}
+  - id: IR-BRANCH
+    title: Belongs to the branch
+    criterion_text: "The applicant must belong to the same branch (Rustaq College of Education)."
+    note: "Not in the criteria file, and needs a list from Human Resources (open question 4)."
+    severity: advisory
+    check: same_branch
+  - id: IR-VACANCY
+    title: Vacant position
+    criterion_text: "A vacant position must be available in the academic department relevant to the applicant's specialization."
+    scope: not_assessed
+  - id: IR-RECOMMEND
+    title: Recommendation and approval
+    criterion_text: "Recommendation from the direct supervisor and approval from the higher authority."
+    scope: not_assessed
+  - id: IR-TESTS
+    title: Tests and interview
+    criterion_text: "The applicant must pass the required tests and personal interview."
+    scope: not_assessed
+  - id: IR-LEAVE
+    title: Not on study leave or secondment
+    criterion_text: "The applicant must not be on study leave or secondment at the time of application."
+    scope: not_assessed
+  - id: IR-DEADLINE
+    title: No late documents
+    criterion_text: "No documents submitted after the application deadline will be considered."
+    scope: not_assessed

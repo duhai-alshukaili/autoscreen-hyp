@@ -20,7 +20,7 @@ def row(sno: int, name: str, program: str = "LECTURER_PREP") -> RegisterRow:
 
 def test_read_fixture_register() -> None:
     rows = read_register(FIXTURES / "applicants.xlsx")
-    assert [r.sno for r in rows] == list(range(1, 10))
+    assert [r.sno for r in rows] == list(range(1, 18))
     r1 = rows[0]
     assert r1.register_id == "99000101"
     assert r1.english_self_reported == "7"

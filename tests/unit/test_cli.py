@@ -6,16 +6,14 @@ from autoscreen.cli import NOT_IMPLEMENTED_EXIT, app
 runner = CliRunner()
 SCREEN_ARGS = ["--route", "LECTURER_PREP", "--input", "x", "--register", "y"]
 STUBS = {
-    "screen": SCREEN_ARGS,
     "import-review": ["--run", "r", "--workbook", "w"],
-    "check-config": [],
 }
 
 
 def test_help_lists_every_command() -> None:
     result = runner.invoke(app, ["--help"])
     assert result.exit_code == 0
-    for cmd in (*STUBS, "inventory", "read", "evaluate"):
+    for cmd in (*STUBS, "inventory", "screen", "check-config", "read", "evaluate"):
         assert cmd in result.output
 
 

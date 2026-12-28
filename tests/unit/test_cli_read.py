@@ -140,4 +140,4 @@ def test_made_up_truth_file_loads(tmp_path: Path) -> None:
     from tests.fixtures.make_truth import main
 
     main(tmp_path / "t.csv")
-    assert len(load_truth([tmp_path / "t.csv"])) == 57
+    assert len(load_truth([tmp_path / "t.csv"])) == 94

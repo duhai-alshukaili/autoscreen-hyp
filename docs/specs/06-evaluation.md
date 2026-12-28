@@ -43,6 +43,10 @@ Most of the remaining wrong values are other numbers that `gemma4:e2b` gives as 
 | `LOW` | 3 | 0 | 44 |
 | `CONFLICT` | 11 | 3 | 3 |
 
+`autoscreen screen` on the fourteen made-up applicants of Phase 5 (85 pages) gave 381 deciding values at `HIGH`: 334 right, 47 partly right, 0 wrong. It gave no rule result on the wrong side: 100 of 103 were as expected with perfect readings, and 3 were `UNKNOWN` instead of `PASS`. The first run called a PTE report a TOEFL report. That was corrected (see `03-cross-check.md`, step 3.7), so these pages no longer test it independently.
+
+**Prompts version 3** add one sentence: when a page prints the final result both as a percentage and out of 4, give the figure out of 4 (decided 28 December 2026). On two made-up Omani transcripts with both results, the readers then gave the GPA out of 4, and pages with a percentage alone were still read as a percentage. All sixteen made-up applicants (93 pages) were read again, with the approved conversion tables and the QS rankings: 403 deciding values at `HIGH`, 357 right, 46 partly right, 0 wrong. Of 115 rule results, 113 were as expected with perfect readings and 2 were `UNKNOWN` instead of `PASS`. The scorer first counted the correct year "(2019)" as wrong because of the brackets; it now compares the year.
+
 The checks were designed around these pages, so this shows that they work as intended, not how accurate they are on real documents.
 
 ## Commands

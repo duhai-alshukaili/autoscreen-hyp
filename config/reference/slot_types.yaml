@@ -1,0 +1,6 @@
+# What each upload slot is for. A file in the slot with none of these types is flagged misfiled.
+Bachelor: [BACHELOR_CERT, DEGREE_CERTIFICATE, GRADUATION_LETTER]
+Bachelor_Tanscript_: [BACHELOR_TRANSCRIPT, TRANSCRIPT]
+Master: [MASTER_CERT, DEGREE_CERTIFICATE, GRADUATION_LETTER]
+Master_Tanscript_: [MASTER_TRANSCRIPT, TRANSCRIPT]
+IELTS: [IELTS_TRF]

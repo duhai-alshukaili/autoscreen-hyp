@@ -9,7 +9,7 @@ from enum import StrEnum
 
 from autoscreen.evaluate.truth import PageKey, Truth, TruthProblem, page_key
 from autoscreen.models import DegreeLevel
-from autoscreen.normalize.dates import complete_date
+from autoscreen.normalize.dates import complete_date, year_only
 from autoscreen.normalize.numbers import number, same_gpa, scale
 from autoscreen.normalize.text import english_test_name, fold_alefs, holds, plain, squash
 from autoscreen.read.table import DEGREE_FIELDS, READ_FAILED, Row
@@ -91,7 +91,9 @@ def _same(field: str, a: str, b: str) -> bool:
         return True
     if field in DATES:
         day = complete_date(a)
-        return day is not None and day == complete_date(b)
+        if day is None:  # a year alone; a CV may print it in brackets
+            return year_only(a) is not None and year_only(a) == year_only(b)
+        return day == complete_date(b)
     if field == "gpa":
         return same_gpa(a, b)
     if field in NUMBERS:

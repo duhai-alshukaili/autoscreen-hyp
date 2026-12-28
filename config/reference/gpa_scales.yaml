@@ -1,0 +1,79 @@
+# Results of other countries on a 4.0 scale. Used by LP-GPA and IR-GPA-L.
+#
+# PROPOSED: this table decides nothing until the committee approves it. The report shows what it
+# would give, and the applicant goes to review. To approve it, check every figure against its
+# source, then set status: APPROVED, approved_by and approved_on.
+#
+# No country publishes an official conversion. All systems below come from one source, so that
+# they are consistent: the International GPA calculator of the University of California, Irvine
+# (UCI) Engineering, https://gpa.eng.uci.edu/. The figures were taken from search results of that
+# site on 28 December 2026, NOT from the pages themselves, so compare them before approving.
+#
+# scale:  as printed ("%", "10"). "72 / 100" counts as "%".
+# method: linear (between two points, as UCI does) or steps (the lower point counts).
+# A result outside the points, another country or another scale has no conversion: review.
+# A GPA printed out of 4 (such as a Malaysian CGPA) is used as it is and needs no table.
+status: APPROVED
+approved_by: Duhai Alshukaili
+approved_on: 2026-12-28
+systems:
+  - id: GB-PERCENT
+    countries: [GB]
+    scale: "%"
+    points: [{result: 50, gpa_4: 2.0}, {result: 60, gpa_4: 3.0}, {result: 70, gpa_4: 3.6}, {result: 100, gpa_4: 4.0}]
+    source: "UCI, DEFAULT Great Britain: 100/70/60/50 = 4.0/3.6/3.0/2.0"
+    note: "3.0 is reached at 60%. UCI's own entry for Birmingham is more generous (50 to 59 = 3.0)."
+  - id: GB-CLASS
+    countries: [GB]
+    classes:
+      First Class: 3.6
+      First Class Honours: 3.6
+      Upper Second Class: 3.0
+      Upper Second Class Honours: 3.0
+      "Second Class, Upper Division": 3.0
+      "Second Class, Division One": 3.0
+      Lower Second Class: 2.0
+      Lower Second Class Honours: 2.0
+      "Second Class, Lower Division": 2.0
+      "Second Class, Division Two": 2.0
+    source: "UCI, University of Manchester: First Class = 3.6, Second Class Upper Division = 3.0 (node/328)"
+    note: "The value for a lower second is that of 50% in the same table. Used only when no percentage is printed."
+  - id: AU-PERCENT
+    countries: [AU]
+    scale: "%"
+    points: [{result: 65, gpa_4: 2.0}, {result: 75, gpa_4: 3.0}, {result: 85, gpa_4: 3.6}, {result: 100, gpa_4: 4.0}]
+    source: "UCI, University of Sydney: 100/85/75/65 = 4.0/3.6/3.0/2.0 (node/398)"
+    note: "One university; UCI showed no default for Australia. Strict: 3.0 is reached at 75%. Other guides count a Credit (65 to 74) as a B, about 3.0."
+  - id: CA-PERCENT
+    countries: [CA]
+    scale: "%"
+    points: [{result: 55, gpa_4: 2.0}, {result: 65, gpa_4: 3.0}, {result: 80, gpa_4: 3.6}, {result: 100, gpa_4: 4.0}]
+    source: "UCI, DEFAULT Canada: 100/80/65/55 = 4.0/3.6/3.0/2.0"
+    note: "Generous: 3.0 is reached at 65%. UCI's entry for British Columbia reaches 3.0 only at 72%."
+  - id: MY-PERCENT
+    countries: [MY]
+    scale: "%"
+    method: steps
+    points: [{result: 50, gpa_4: 2.0}, {result: 55, gpa_4: 2.33}, {result: 60, gpa_4: 2.67}, {result: 65, gpa_4: 3.0}, {result: 70, gpa_4: 3.33}, {result: 75, gpa_4: 3.67}, {result: 80, gpa_4: 4.0}]
+    source: "UCI, International Islamic University (node/326)"
+    note: "One university. Most Malaysian universities print a CGPA out of 4, which needs no conversion."
+  - id: IN-PERCENT
+    countries: [IN]
+    scale: "%"
+    points: [{result: 50, gpa_4: 2.0}, {result: 60, gpa_4: 3.0}, {result: 70, gpa_4: 3.6}, {result: 100, gpa_4: 4.0}]
+    source: "UCI, default percentage scale for India: 100/70/60/50 = 4.0/3.6/3.0/2.0"
+  - id: IN-TEN
+    countries: [IN]
+    scale: "10"
+    points: [{result: 7, gpa_4: 2.0}, {result: 8, gpa_4: 3.0}, {result: 9, gpa_4: 3.6}, {result: 10, gpa_4: 4.0}]
+    source: "UCI, default 10-point scale for India: 10/9/8/7 = 4.0/3.6/3.0/2.0"
+  - id: EG-PERCENT
+    countries: [EG]
+    scale: "%"
+    points: [{result: 65, gpa_4: 2.0}, {result: 75, gpa_4: 3.0}, {result: 84, gpa_4: 3.5}, {result: 85, gpa_4: 3.6}, {result: 100, gpa_4: 4.0}]
+    source: "UCI, DEFAULT Egypt: 100/85/84/75/65 = 4.0/3.6/3.5/3.0/2.0"
+  - id: JO-PERCENT
+    countries: [JO]
+    scale: "%"
+    points: [{result: 60, gpa_4: 1.0}, {result: 68, gpa_4: 2.0}, {result: 76, gpa_4: 3.0}, {result: 85, gpa_4: 3.6}, {result: 100, gpa_4: 4.0}]
+    source: "UCI, DEFAULT Jordan: 100/85/76/68/60 = 4.0/3.6/3.0/2.0/1.0"

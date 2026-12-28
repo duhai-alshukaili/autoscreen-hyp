@@ -91,7 +91,7 @@ def test_every_requested_document_is_present() -> None:
     tags |= {t for _, f, _ in _files() for t in f.get("scenarios", [])}
     assert tags >= REQUIRED_SCENARIOS
     assert {a["route"] for a in LABELS["applicants"]} == {"LECTURER_PREP", "INTERNAL_REPLACEMENT"}
-    assert len(LABELS["applicants"]) == 8
+    assert len(LABELS["applicants"]) == 16
 
 
 def test_labels_match_files_on_disk() -> None:
@@ -103,7 +103,9 @@ def test_labels_match_files_on_disk() -> None:
 def test_register_columns_and_rows() -> None:
     rows = _register_values(FIXTURES / "applicants.xlsx")
     assert list(rows[0]) == REGISTER_COLUMNS
-    assert [r[0] for r in rows[1:]] == list(range(1, 10))  # eight applicants, one without a folder
+    assert [r[0] for r in rows[1:]] == list(
+        range(1, 18)
+    )  # sixteen applicants, row 9 without a folder
 
 
 def test_civil_numbers_are_in_the_invented_range() -> None:

@@ -407,7 +407,7 @@ def test_only_the_client_talks_to_a_server(repo_root: Path) -> None:
 def test_reading_prompt(repo_root: Path) -> None:
     folder = repo_root / "config/prompts"
     prompt = load_reading_prompt("read_image.md", PageValues, folder)
-    assert (prompt.id, prompt.version) == ("PROMPT-READ-IMAGE", "2")
+    assert (prompt.id, prompt.version) == ("PROMPT-READ-IMAGE", "3")
     assert "<!--" not in prompt.text
     rules = (folder / "_shared_rules.md").read_text(encoding="utf-8").strip()
     assert prompt.text.startswith("You are reading one page")

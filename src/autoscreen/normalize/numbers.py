@@ -9,6 +9,16 @@ _NUMBER = re.compile(r"(\d+(?:[.,\u066b]\d+)?)%?")
 OUT_OF = re.compile(r"\s*(?:/|\bout\s+of\b|\bمن\b)\s*")
 
 
+# One result printed twice: "82% (3.28 / 4.00)", or the other way round.
+_PERCENT = r"\d+(?:[.,\u066b]\d+)?\s*%"
+_OF_FOUR = r"(\d(?:[.,\u066b]\d+)?)\s*(?:/|\bout\s+of\b|\bمن\b)\s*(4(?:[.,\u066b]0+)?)"
+_GAP = r"[\s()\[\],;:=-]*"
+_BOTH = (
+    re.compile(f"{_PERCENT}{_GAP}{_OF_FOUR}{_GAP}"),
+    re.compile(f"{_GAP}{_OF_FOUR}{_GAP}{_PERCENT}{_GAP}"),
+)
+
+
 def number(text: str) -> Decimal | None:
     """A number that is the whole text. A percent sign is allowed and dropped."""
     match = _NUMBER.fullmatch("".join(text.split()))
@@ -16,7 +26,11 @@ def number(text: str) -> Decimal | None:
 
 
 def split_gpa(text: str) -> tuple[str, str | None]:
-    """``3.10 out of 4.00`` as its two parts."""
+    """``3.10 out of 4.00`` as its two parts. A percentage beside them is left out: the printed
+    result out of 4 is the one to use."""
+    for both in _BOTH:
+        if match := both.fullmatch(text):
+            return match[1], match[2]
     value, *scale = OUT_OF.split(text, maxsplit=1)
     return value, scale[0] if scale else None
 

@@ -18,11 +18,11 @@ Pydantic v2 models shared across stages, in `src/autoscreen/models.py`. Field li
 | `Document` | doc_id, file_id, pages, doc_type, degree_level, slot_label, flags | Stage 3 |
 | `Inventory` | applicant_id, required (type to status), extras, unknowns, issues | Stage 3 |
 | `FieldValue` | field, degree_level, value, scale, doc_id, page, first (raw, label), second (raw, label), third (raw), checks (id, passed), confidence, flags, notes | Stage 3 |
-| `DegreeFacts` | level, level_evidence, title, major, field_code, institution, country, award_date, gpa_raw, gpa_scale, gpa_4, has_equivalency, supporting_docs | Stage 3 |
+| `DegreeFacts` | level, level_evidence, title, major, field_code, institution, country, award_date, gpa_raw, gpa_scale, gpa_4, classification, award_evidence, equivalency_evidence, has_equivalency, supporting_docs | Stage 3 |
 | `EnglishFacts` | test, overall, sections, test_date, is_ukvi, module, doc_id | Stage 3 |
 | `ApplicantFacts` | identity (names, civil_id, dob, nationality), degrees, english, employment, register_checks, conflicts | Stage 3 |
 | `PageCheck` | file_id, doc_id, page, route, first_type, second_type, flags | Stage 3 |
-| `ApplicantCheck` | applicant, documents, inventory, pages, values (every value on every page), facts, issues | Stage 3 |
+| `ApplicantCheck` | applicant, documents, inventory, pages, values (every value on every page), facts, issues, screening (empty after `inventory`) | Stages 3 and 4 |
 | `RuleResult` | rule_id, status, reason, evidence refs, params_used, confidence | Stage 4 |
 | `Screening` | applicant_id, classification, summary_reason, rule_results, blocking_issues | Stage 4 |
 | `Issue` | applicant_id (empty for the whole run), stage (0 to 5), code, message, severity (info, warn, block) | All |

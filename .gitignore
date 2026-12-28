@@ -9,6 +9,11 @@ allowed_marked*.csv
 *.xlsx
 !tests/fixtures/**/*.xlsx
 
+# Rankings: QS asks for written consent before its data is redistributed
+config/reference/rankings/QS_*.yaml
+# Windows download marks
+*:Zone.Identifier
+
 # Python
 .venv/
 __pycache__/

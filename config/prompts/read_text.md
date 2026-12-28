@@ -1,2 +1,2 @@
-<!-- id: PROMPT-READ-TEXT, version 2. Used on transcriptions and stored PDF text. Append _shared_rules.md, the JSON schema, then the page text between clear markers. -->
+<!-- id: PROMPT-READ-TEXT, version 3. Used on transcriptions and stored PDF text. Append _shared_rules.md, the JSON schema, then the page text between clear markers. -->
 Below is the text of one page of a document. It may be in English, Arabic or both. Say what kind of page it is and copy the values listed in the schema. Every value and label you return must appear in the text word for word. If the text gives a value in Arabic, return it in Arabic.

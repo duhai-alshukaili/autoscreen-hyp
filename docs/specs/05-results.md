@@ -30,6 +30,19 @@ This command stops after Stage 3 and writes these files. All of them hold applic
 | `issues.csv` | One row per issue |
 | `run.json` | Route, announcement, the date used as today, and counts. No timestamp, so a rerun with a warm cache gives identical files |
 
+### Run folder of `autoscreen screen`
+
+The same files, with the screening result inside each applicant's JSON, plus the two below. The workbook, HTML reports and full manifest come in Phase 6.
+
+| File | Contents |
+|---|---|
+| `screening.csv` | One row per applicant: classification and summary reason |
+| `rules.csv` | One row per rule and value it rests on: status, reason, confidence, value, printed text, file and page |
+
+`run.json` also holds the announcement version, the hash of every config and reference file (`config_hashes`), and counts by classification.
+
+`autoscreen check-config` validates the announcement and reference files. It lists the tables that are missing and those that are only proposed.
+
 `--as-of <date>` sets the date used as today. Give the same date to repeat an earlier run exactly. `--reference <folder>` uses other reference tables.
 
 ## manifest.json
@@ -95,6 +108,7 @@ Write results as `evaluation.json` and a short `evaluation.md`.
 | `autoscreen screen` | Full pipeline |
 | `autoscreen import-review` | Record committee decisions |
 | `autoscreen evaluate` | Score a run against ground truth |
+| `autoscreen import-ranking` | Turn a workbook of ranking editions into reference files |
 | `autoscreen check-config` | Validate announcement and reference files, list missing reference data |
 
 Console output during a run shows progress and counts only, never personal data.

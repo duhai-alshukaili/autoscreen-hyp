@@ -48,6 +48,12 @@ def test_numbers() -> None:
     assert gpa("3.10 out of 4.00") == (Decimal("3.10"), 4)
     assert gpa(plain("٣٫١٠ من ٤")) == (Decimal("3.10"), 4)
     assert gpa("3.10") == (Decimal("3.10"), None)
+    # A percentage beside the result out of 4 is left out.
+    both = ("82% (3.28 / 4.00)", "3.28/4 (82%)", "82.5 % - 3.28 out of 4.00", "82%, 3.28 / 4")
+    assert {gpa(t) for t in both} == {(Decimal("3.28"), 4)}
+    assert gpa("82%") == (82, None)
+    assert gpa("82 / 100") == (82, 100)
+    assert gpa("82% (4.10 / 5.00)")[0] is None
     assert scale("out of 4.00") == scale("/4") == scale("4.0") == 4
 
 

@@ -26,7 +26,7 @@ Start with **SETUP.md**. This is the final design, chosen from three trials on 2
 
 ## Made-up test documents
 
-`tests/fixtures/` holds eight invented applicants. `labels.yaml` says, for every page, what is printed on it and which printed values are the wrong answer for a field. `make_truth.py` writes the labels as a truth file for `autoscreen evaluate`. To rebuild the documents after changing the generator:
+`tests/fixtures/` holds sixteen invented applicants. `expected_screening.yaml` holds the result each rule must give for them. `labels.yaml` says, for every page, what is printed on it and which printed values are the wrong answer for a field. `make_truth.py` writes the labels as a truth file for `autoscreen evaluate`. To rebuild the documents after changing the generator:
 
 ```
 uv run python tests/fixtures/generate.py

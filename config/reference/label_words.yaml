@@ -1,0 +1,42 @@
+# Words in a printed label which show that the value is something else (CHK-LABEL).
+# Latin words match whole words in any case. Arabic words match anywhere in the label.
+gpa: [semester, term, sgpa, فصل]
+award_date:
+  - issue
+  - issued
+  - print
+  - printed
+  - printing
+  - stamp
+  - enrolment
+  - enrollment
+  - admission
+  - birth
+  - expiry
+  - اصدار
+  - طباعة
+  - التحاق
+  - قبول
+  - ميلاد
+  - انتهاء
+civil_id_number:
+  - student
+  - candidate
+  - centre
+  - center
+  - phone
+  - mobile
+  - telephone
+  - tel
+  - email
+  - passport
+  - certificate
+  - hesa
+  - registration
+  - reference
+  - طالب
+  - جامعي
+  - هاتف
+  - جواز
+  - شهادة
+date_of_birth: [issue, issued, expiry, graduation, test, اصدار, انتهاء, تخرج]

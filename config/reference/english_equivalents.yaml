@@ -1,0 +1,55 @@
+# Other English tests against IELTS. Used by IR-ENG-L, IR-ENG-AP and IR-ENG-EN only: Lecturer
+# Preparation names its tests (UKVI IELTS 6.5 or TOEFL 90), so nothing is converted there.
+#
+# PROPOSED: this table decides nothing until the committee approves it. The report shows what it
+# would give, and the applicant goes to review. To approve it, check every figure against its
+# source, then set status: APPROVED, approved_by and approved_on. The figures were taken from
+# search results on 28 December 2026, NOT from the documents themselves.
+#
+# scores: the lowest score that equals the IELTS band. The test date decides which row applies.
+status: APPROVED
+approved_by: Duhai Alshukaili
+approved_on: 2026-12-28
+# How certificates name each test. Both readings must name the same one.
+names:
+  PTE: [PTE, Pearson Test of English]
+  CAMBRIDGE: [C1 Advanced, C2 Proficiency, Certificate in Advanced English, Certificate of Proficiency in English]
+equivalents:
+  - id: TOEFL-IBT-120
+    test: TOEFL
+    lowest: 10
+    highest: 120
+    taken_before: 2026-01-21
+    scores: {"6.0": 67, "6.5": 81, "7.0": 91, "7.5": 100}
+    source: "ETS, https://www.ets.org/toefl/institutions/ibt/compare-scores.html, and IELTS, https://ielts.org/organisations/ielts-for-organisations/compare-ielts"
+    note: "An older ETS table is lower: 60, 79, 94 and 102."
+  - id: TOEFL-IBT-6
+    test: TOEFL
+    lowest: 1
+    highest: 6
+    taken_from: 2026-01-21
+    scores: {"6.0": 4, "6.5": 4.5, "7.0": 5}
+    source: "ETS, https://www.ets.org/toefl/institutions/ibt/score-scale-update.html"
+    note: "ETS changed the scale on 21 January 2026."
+  - id: PTE-BEFORE-2025
+    test: PTE
+    lowest: 10
+    highest: 90
+    taken_before: 2025-08-07
+    scores: {"6.0": 52, "6.5": 59, "7.0": 67, "7.5": 75}
+    source: "IELTS Partners (Saville and others, 2021): 51.6, 58.5, 66.3 and 74.6, rounded up"
+    note: "Pearson's own report of 2020 is lower at 6.0 and 6.5: 46, 56, 66 and 76. Confirm the date on which the new test began."
+  - id: PTE-2025
+    test: PTE
+    lowest: 10
+    highest: 90
+    taken_from: 2025-08-07
+    scores: {"6.0": 47, "6.5": 55, "7.0": 63, "7.5": 71}
+    source: "Pearson, concordance study of July 2025, https://www.pearsonpte.com/research/"
+  - id: CAMBRIDGE-SCALE
+    test: CAMBRIDGE
+    lowest: 80
+    highest: 230
+    scores: {"6.0": 169, "6.5": 176, "7.0": 185, "7.5": 191}
+    source: "Cambridge English, Comparing scores to IELTS, https://www.cambridgeenglish.org/Images/461626-cambridge-english-qualifications-comparing-scores-to-ielts.pdf"
+    note: "C1 Advanced or C2 Proficiency, on the Cambridge English Scale."

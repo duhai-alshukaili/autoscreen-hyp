@@ -1,13 +1,15 @@
 # Lecturer Preparation Programme announcement, 31 August 2025.
 #
-# Only the required documents so far (criteria-catalogue.md). Phase 5 adds the rules.
-# The application window is not stated in the catalogue, so it stays empty.
+# Rule IDs and checks: docs/specs/criteria-catalogue.md and docs/specs/04-rules.md. The Arabic
+# original prevails over the English text quoted here. The application window is not stated.
 announcement_id: lecturer_prep_2025-08-31
 route: LECTURER_PREP
+version: "1"
 announcement_date: 2025-08-31
 application_open: null
 application_close: null
 source_document: Lecturer_Preparation_Program_Announcement_EN.docx
+job_types: [Lecturer Preparing]
 required_documents:
   - name: national_id
     any_of: [NATIONAL_ID]
@@ -18,3 +20,81 @@ required_documents:
   - name: english_proof
     any_of: [IELTS_TRF, TOEFL_REPORT]
     note: graduates of the exempt countries may lack this; LP-ENG decides
+
+rules:
+  - id: LP-NAT
+    title: Omani national
+    criterion_text: "The applicant must be an Omani national."
+    check: nationality_omani
+  - id: LP-AGE
+    title: At most 30 years old
+    criterion_text: "The applicant's age must not exceed (30) years as of the date of publication of this announcement."
+    check: age_limit
+    params:
+      limit: 30
+      comparison: "<="            # completed years; open question 1
+      reference_date: 2025-08-31  # announcement date
+  - id: LP-DEG
+    title: Holds a bachelor's degree
+    criterion_text: "The applicant must hold a Bachelor's degree with a cumulative GPA of no less than (3.0) out of (4.0), or its equivalent."
+    check: degrees_held
+    params:
+      levels: [BACHELOR]
+  - id: LP-GPA
+    title: Bachelor's GPA of at least 3.0 out of 4.0
+    criterion_text: "The applicant must hold a Bachelor's degree with a cumulative GPA of no less than (3.0) out of (4.0), or its equivalent."
+    check: min_gpa
+    params:
+      minimum: "3.00"
+      gpa_applies_to: [BACHELOR]
+  - id: LP-ENG
+    title: Proof of English
+    criterion_text: "Proof must be provided through: UKVI IELTS (minimum 6.5), or TOEFL (minimum 90). Graduates of English-speaking countries (UK, USA, Canada, Ireland, Australia, New Zealand) are exempt, provided graduation was within the last two years."
+    check: english_proof
+    # max_test_age_years: not in the announcement. Decided by the project owner, 28 December 2026:
+    # the test must not be older than two years on the announcement date.
+    params:
+      reference_date: 2025-08-31
+      tests:
+        IELTS: {minimum: "6.5", highest: "9", ukvi: true}
+        TOEFL: {minimum: "90", lowest: "10", highest: "120"}
+      max_test_age_years: 2
+      exempt_graduates: {years: 2}
+  - id: LP-EQV
+    title: Foreign degree equated by the Ministry
+    criterion_text: "Academic qualifications obtained outside Oman must be officially attested and equated by the Ministry of Higher Education, Research and Innovation."
+    note: "Not in the criteria file. Decided by the project owner, 28 December 2026: a full rule; no decision found means review."
+    check: equivalency_present
+    params: {degree: BACHELOR}
+  - id: LP-CONDUCT
+    title: Good conduct
+    criterion_text: "The applicant must have good conduct and reputation."
+    scope: not_assessed
+  - id: LP-MED
+    title: Medically fit
+    criterion_text: "The applicant must be medically fit."
+    scope: not_assessed
+  - id: LP-CRIM
+    title: No disqualifying conviction
+    criterion_text: "The applicant must not have been convicted of a felony, or sentenced for a crime involving dishonesty or breach of trust, unless rehabilitation has been granted in accordance with the Criminal Procedures Law."
+    scope: not_assessed
+  - id: LP-RESIGN
+    title: No recent resignation from a state unit
+    criterion_text: "The applicant must not be among those whose service ended by resignation, effective from 1 January 2025, from units of the State Administrative Apparatus (civil, military, or security), public legal entities, or government-owned companies in which the government holds (40%) or more of the shares, unless at least one year has elapsed since the date of resignation."
+    scope: not_assessed
+  - id: LP-ACCEPT
+    title: Accepts the announced vacancies
+    criterion_text: "The applicant must accept employment according to the announced vacancies."
+    scope: not_assessed
+  - id: LP-EXAM
+    title: Written examinations and interviews
+    criterion_text: "The applicant must pass written examinations and personal interviews."
+    scope: not_assessed
+  - id: LP-ADMIT
+    title: Admission to a master's programme
+    criterion_text: "Successful applicants must submit proof of unconditional admission to a Master's program designated by the University at least three months before study commencement."
+    scope: not_assessed
+  - id: LP-CONTRACT
+    title: Signs the programme contract
+    criterion_text: "The applicant must sign the program contract with the University after passing all assessments."
+    scope: not_assessed

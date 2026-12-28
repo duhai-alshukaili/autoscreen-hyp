@@ -1,0 +1,14 @@
+# Academic Faculty Positions (external candidates): TEMPLATE ONLY.
+#
+# The criteria have not been supplied (open question 11). Do not add rules until they are. Files
+# with TEMPLATE in the name are never used, so this route stops with a clear message.
+announcement_id: academic_faculty_TEMPLATE
+route: ACADEMIC_FACULTY
+version: "0"
+announcement_date: null
+application_open: null
+application_close: null
+source_document: null
+job_types: []
+required_documents: []
+rules: []

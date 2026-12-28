@@ -6,15 +6,24 @@ never personal data.
 
 from __future__ import annotations
 
+import hashlib
 import logging
+from collections.abc import Iterable
 from datetime import date, datetime
 from pathlib import Path
 from typing import Annotated, NoReturn
+from zipfile import BadZipFile
 
 import typer
+import yaml
+from openpyxl.utils.exceptions import InvalidFileException
 from pydantic import ValidationError
 
-from autoscreen.announcement import load_announcement
+from autoscreen.announcement import (
+    DEFAULT_ANNOUNCEMENT_DIR,
+    announcement_files,
+    load_announcement,
+)
 from autoscreen.evaluate.report import summary, write_cells
 from autoscreen.evaluate.run_score import (
     DETAILS,
@@ -35,6 +44,8 @@ from autoscreen.read.run import read_files
 from autoscreen.read.table import load_rows, write_rows
 from autoscreen.reference import DEFAULT_REFERENCE_DIR, load_reference
 from autoscreen.report.run_folder import write_run
+from autoscreen.rules.import_ranking import read_workbook, write_editions
+from autoscreen.rules.tables import WHY, RuleTables, load_tables, missing_tables, proposed_tables
 from autoscreen.settings import DEFAULT_SETTINGS_PATH, Settings, load_settings
 
 app = typer.Typer(
@@ -72,22 +83,32 @@ def _stop(message: str) -> NoReturn:
     raise typer.Exit(code=1)
 
 
-@app.command()
-def inventory(
-    route: RouteOpt,
-    input: InputOpt,
-    register: RegisterOpt,
-    out: OutOpt = None,
-    as_of: Annotated[
-        datetime | None,
-        typer.Option("--as-of", formats=["%Y-%m-%d"], help="Date for the date checks (today)."),
-    ] = None,
-    reference: Annotated[
-        Path, typer.Option("--reference", help="Folder with the reference tables.")
-    ] = DEFAULT_REFERENCE_DIR,
-    settings: SettingsOpt = DEFAULT_SETTINGS_PATH,
+AsOfOpt = Annotated[
+    datetime | None,
+    typer.Option("--as-of", formats=["%Y-%m-%d"], help="Date for the date checks (today)."),
+]
+ReferenceOpt = Annotated[
+    Path, typer.Option("--reference", help="Folder with the reference tables.")
+]
+
+
+def _hashes(paths: Iterable[Path], root: Path) -> dict[str, str]:
+    return {
+        p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+        for p in sorted(paths)
+    }
+
+
+def _run_route(
+    route: Route,
+    input: Path,
+    register: Path,
+    out: Path | None,
+    as_of: datetime | None,
+    reference: Path,
+    settings: Path,
+    with_rules: bool,
 ) -> None:
-    """Stages 0 to 3, without rules: checked values, documents, duplicates, missing items."""
     today = as_of.date() if as_of else date.today()
     folder = out or Path("runs") / f"{datetime.now():%Y%m%d-%H%M%S}_{route.value}"
     if folder.exists():
@@ -97,25 +118,50 @@ def inventory(
     try:
         cfg, announcement = load_settings(settings), load_announcement(route)
         ref = load_reference(reference)
+        tables = load_tables(reference) if with_rules else None
+        hashes = {
+            "announcements": _hashes(announcement_files(), DEFAULT_ANNOUNCEMENT_DIR),
+            "reference": _hashes(reference.rglob("*.yaml"), reference),
+        }
     except (OSError, ValueError) as error:
         _stop(f"The configuration cannot be used: {error}")
     _log_progress()
     try:
-        done = check_route(input, register, announcement, ref, cfg, ReadingPrompts.load(), today)
+        prompts = ReadingPrompts.load()
+        done = check_route(input, register, announcement, ref, cfg, prompts, today, tables)
     except ServerUnreachable as error:
         _stop(f"{error}. Finished pages are kept; run the same command again to continue.")
     except (FileNotFoundError, OllamaSetupError, OrientationToolError) as error:
         _stop(str(error))
     info = {
         "announcement_id": announcement.announcement_id,
+        "announcement_version": announcement.version,
         "as_of": today.isoformat(),
+        "config_hashes": hashes,
         "counts": done.counts,
         "route": route.value,
     }
-    write_run(folder, done.applicants, done.issues, info, ref)
+    rules = announcement.rules if with_rules else ()
+    write_run(folder, done.applicants, done.issues, info, ref, rules)
     for name, count in {**done.counts, **done.calls}.items():
         typer.echo(f"{count:>6}  {name}")
+    if tables is not None:
+        _say_open_tables(tables)
     typer.echo("Run folder written. Its files hold applicant data.")
+
+
+@app.command()
+def inventory(
+    route: RouteOpt,
+    input: InputOpt,
+    register: RegisterOpt,
+    out: OutOpt = None,
+    as_of: AsOfOpt = None,
+    reference: ReferenceOpt = DEFAULT_REFERENCE_DIR,
+    settings: SettingsOpt = DEFAULT_SETTINGS_PATH,
+) -> None:
+    """Stages 0 to 3, without rules: checked values, documents, duplicates, missing items."""
+    _run_route(route, input, register, out, as_of, reference, settings, with_rules=False)
 
 
 @app.command()
@@ -165,10 +211,12 @@ def screen(
     input: InputOpt,
     register: RegisterOpt,
     out: OutOpt = None,
+    as_of: AsOfOpt = None,
+    reference: ReferenceOpt = DEFAULT_REFERENCE_DIR,
     settings: SettingsOpt = DEFAULT_SETTINGS_PATH,
 ) -> None:
-    """Full pipeline: read, cross-check, apply rules, report."""
-    _not_implemented(6)
+    """Stages 0 to 4: read, cross-check and apply the rules. The committee decides."""
+    _run_route(route, input, register, out, as_of, reference, settings, with_rules=True)
 
 
 @app.command("import-review")
@@ -212,6 +260,61 @@ def check_config(
     config_dir: Annotated[Path, typer.Option("--config-dir", help="Config folder.")] = Path(
         "config"
     ),
+    reference: Annotated[
+        Path | None, typer.Option("--reference", help="Reference tables, if kept elsewhere.")
+    ] = None,
 ) -> None:
     """Validate announcement and reference files; list missing reference data."""
-    _not_implemented(5)
+    folder = config_dir / "announcements"
+    try:
+        load_settings(config_dir / "settings.yaml")
+        for route in Route:
+            if route is Route.ACADEMIC_FACULTY and not _has_file(folder, route):
+                typer.echo(f"{route.value}: no criteria supplied yet, so it cannot be screened.")
+                continue
+            found = load_announcement(route, folder)
+            typer.echo(f"{route.value}: {len(found.rules)} rules, {found.announcement_id}")
+        load_reference(reference or config_dir / "reference")
+        tables = load_tables(reference or config_dir / "reference")
+    except (OSError, ValueError) as error:
+        _stop(f"The configuration cannot be used: {error}")
+    _say_open_tables(tables)
+    typer.echo("The configuration is valid.")
+
+
+@app.command("import-ranking")
+def import_ranking(
+    workbook: Annotated[Path, typer.Option("--workbook", help="Excel file with the editions.")],
+    out: Annotated[Path, typer.Option("--out", help="Folder for one file per edition.")] = (
+        DEFAULT_REFERENCE_DIR / "rankings"
+    ),
+    ranking: Annotated[str, typer.Option("--ranking", help="QS, THE or Shanghai.")] = "QS",
+    reference: Annotated[
+        Path, typer.Option("--reference", help="Folder with countries.yaml.")
+    ] = DEFAULT_REFERENCE_DIR,
+) -> None:
+    """Turn a ranking workbook into the files that IR-RANK-L and IR-RANK-AP use."""
+    if ranking not in ("QS", "THE", "Shanghai"):
+        _stop("--ranking must be QS, THE or Shanghai.")
+    try:
+        found = read_workbook(workbook, ranking, load_reference(reference))
+        write_editions(found.editions, out)
+    except (OSError, ValueError, InvalidFileException, BadZipFile) as error:
+        _stop(f"The workbook cannot be used: {error}")
+    for e in found.editions:
+        typer.echo(f"{e.ranking} {e.year}: {len(e.institutions)} institutions, {e.size} ranked")
+    typer.echo(f"Left out, without a usable rank: {found.left_out}")
+    if found.unknown_countries:
+        typer.echo(f"Not in countries.yaml, so never matched: {', '.join(found.unknown_countries)}")
+
+
+def _say_open_tables(tables: RuleTables) -> None:
+    for name in missing_tables(tables):
+        typer.echo(f"Not supplied yet: {name}, {WHY[name]}. These rules give UNKNOWN.")
+    for name in proposed_tables(tables):
+        typer.echo(f"Proposed, not approved: {name}, {WHY[name]}. It decides nothing yet.")
+
+
+def _has_file(folder: Path, route: Route) -> bool:
+    data = [yaml.safe_load(p.read_text(encoding="utf-8")) for p in announcement_files(folder)]
+    return any(d.get("route") == route.value for d in data)

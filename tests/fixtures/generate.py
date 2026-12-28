@@ -344,6 +344,8 @@ class Person:
 NORTHBAY = "Northbay College of Applied Sciences"
 WEXMOOR = "Wexmoor University"
 KINABALU = "Kinabalu Metropolitan University"
+COOLABAH = "Coolabah University"
+MAPLECREST = "Maplecrest University"
 EMPLOYER = "University of Technology and Applied Sciences"
 BRANCH = "Rustaq"
 ID_EXPIRY = "14/02/2029"
@@ -580,14 +582,20 @@ def semester_results(gpa: str) -> list[str]:
 
 
 def transcript(
-    p: Person, d: Degree, n_pages: int, label: str, gpa: str, classification: str | None = None
-) -> list[Page]:
+    p: Person, d: Degree, n_pages: int, label: str, gpa: str, classification: str | None = None,
+    out_of_4: str | None = None, beside: bool = False,
+) -> list[Page]:  # fmt: skip
+    """``out_of_4``: the same result out of 4, printed on its own line or ``beside`` ``gpa``."""
     level_word = {"BACHELOR": "Undergraduate", "MASTER": "Postgraduate", "PHD": "Doctoral"}[d.level]
     percent = gpa.endswith("%")
     results = semester_results(gpa)
     per_semester = len(COURSES) // len(results)
     per_page = len(results) // n_pages
     final = f"{label}: {gpa}" + ("" if percent else " out of 4.00")
+    if out_of_4 and beside:
+        final += f" ({out_of_4} / 4.00)"
+    elif out_of_4:
+        final += f"</b></p><p><b>Cumulative GPA (CGPA): {out_of_4} out of 4.00"
     if classification:
         final += f" ({classification})"
     pages = []
@@ -623,8 +631,8 @@ def transcript(
             d,
             institution_country=None,
             award_date=d.award_date_text if last else None,
-            gpa=gpa if last else None,
-            gpa_scale="4.00" if last and not percent else None,
+            gpa=(out_of_4 or gpa) if last else None,
+            gpa_scale="4.00" if last and (out_of_4 or not percent) else None,
             classification=classification if last else None,
         )
         values = {
@@ -633,6 +641,8 @@ def transcript(
             "degrees": [degree],
         }
         traps = {"civil_id_number": [p.student_no], "gpa": shown}
+        if out_of_4 and last:
+            traps["gpa"] = [*shown, gpa]
         pages.append(Page(html, A4, "TRANSCRIPT", values, traps=traps))
     return pages
 
@@ -783,6 +793,75 @@ def ielts_trf(
     return Page(html, A4, "IELTS_TRF", values, traps=traps)
 
 
+def toefl_report(p: Person, scores: tuple[str, str, str, str, str], date_text: str) -> Page:
+    """Invented layout. Four sections of 0 to 30 and a total of 0 to 120."""
+    number = f"0000 0000 00{p.app_no[-4:]}"
+    rd, lst, sp, wr, total = scores
+    html = f"""
+<h1>TOEFL iBT</h1>
+<h2>Test Taker Score Report</h2>
+<p>Name: <b>{p.register_name}</b></p>
+<p>Appointment Number: {number}</p>
+<p>Date of Birth: {p.dob_text} &nbsp; Sex: {p.sex}</p>
+<p>Test Date: {date_text} &nbsp; Test Centre: XX901</p>
+<table><tr><th>Section</th><th>Score</th><th>Score range</th></tr>
+<tr><td>Reading</td><td>{rd}</td><td>0 to 30</td></tr>
+<tr><td>Listening</td><td>{lst}</td><td>0 to 30</td></tr>
+<tr><td>Speaking</td><td>{sp}</td><td>0 to 30</td></tr>
+<tr><td>Writing</td><td>{wr}</td><td>0 to 30</td></tr>
+<tr><td><b>Total Score</b></td><td><b>{total}</b></td><td>0 to 120</td></tr></table>
+"""
+    values = {
+        "holder_name_en": p.register_name,
+        "other_id_numbers": [number],
+        "date_of_birth": p.dob_text,
+        "english_test": {
+            "name": "TOEFL iBT",
+            "overall": total,
+            "listening": lst,
+            "reading": rd,
+            "writing": wr,
+            "speaking": sp,
+            "test_date": date_text,
+        },
+    }
+    return Page(html, A4, "TOEFL_REPORT", values, traps={"date_of_birth": [date_text]})
+
+
+def pte_report(p: Person, scores: tuple[str, str, str, str, str], date_text: str) -> Page:
+    """Invented layout. The readers have no page type for this test, so it is OTHER_CERT."""
+    number = f"PTE0009{p.app_no}"
+    lst, rd, sp, wr, total = scores
+    html = f"""
+<h1>PTE Academic</h1>
+<h2>Pearson Test of English Academic &ndash; Score Report</h2>
+<p>Name: <b>{p.register_name}</b></p>
+<p>Test Taker ID: {number}</p>
+<p>Date of Birth: {p.dob_text}</p>
+<p>Test Date: {date_text} &nbsp; Test Centre: XX901</p>
+<h2>Overall Score: {total}</h2>
+<table><tr><th>Communicative Skill</th><th>Score</th></tr>
+<tr><td>Listening</td><td>{lst}</td></tr><tr><td>Reading</td><td>{rd}</td></tr>
+<tr><td>Speaking</td><td>{sp}</td></tr><tr><td>Writing</td><td>{wr}</td></tr></table>
+<p class="small">Scores are reported on a scale from 10 to 90.</p>
+"""
+    values = {
+        "holder_name_en": p.register_name,
+        "other_id_numbers": [number],
+        "date_of_birth": p.dob_text,
+        "english_test": {
+            "name": "PTE Academic",
+            "overall": total,
+            "listening": lst,
+            "reading": rd,
+            "writing": wr,
+            "speaking": sp,
+            "test_date": date_text,
+        },
+    }
+    return Page(html, A4, "OTHER_CERT", values, traps={"date_of_birth": [date_text]})
+
+
 def icdl_cert(p: Person) -> Page:
     number, centre, date_text = f"ICDL-XX-{p.app_no}", "Northbay Skills Centre", "11/03/2022"
     html = f"""
@@ -820,6 +899,8 @@ def _deg(level: str, major: str, inst: str, **kw: Any) -> Degree:
         NORTHBAY: ("OM", "Sultanate of Oman"),
         WEXMOOR: ("GB", "United Kingdom"),
         KINABALU: ("MY", "Malaysia"),
+        COOLABAH: ("AU", "Australia"),
+        MAPLECREST: ("CA", "Canada"),
     }[inst]
     return Degree(
         level=level,
@@ -919,7 +1000,90 @@ def people() -> list[Person]:
              title="Master of Arts", award_date="2019-08-30", award_date_text="30 August 2019",
              gpa="3.50 / 4.00", code_prefix="TSL"),
     ]  # fmt: skip
-    return [a1, a2, a3, a4, a5, a6, a7, a8]
+    # Added for the rules (Phase 5). Register row 9 belongs to nobody, so these start at 10.
+    b10 = Person(
+        "900110", "LECTURER_PREP", "Salma Nasser Al Hinai", "Salma Nasser Al Hinai",
+        "سلمى ناصر الهنائي", "99000110", "2000-04-03", "03/04/2000", "F",
+        "Lecturer Preparing", "LP-CS-01", "Computer Science", "6",
+    )  # fmt: skip
+    b10.degrees = [
+        _deg("BACHELOR", "Computer Science", NORTHBAY, award_date="2022-06-22",
+             award_date_text="22 June 2022", gpa="3.50 / 4.00", code_prefix="CS"),
+    ]  # fmt: skip
+    b11 = Person(
+        "900111", "LECTURER_PREP", "Tariq Humaid Al Jabri", "Tariq Humaid Al Jabri",
+        "طارق حميد الجابري", "99000111", "1999-12-19", "19/12/1999", "M",
+        "Lecturer Preparing", "LP-PHY-01", "Physics", None,
+    )  # fmt: skip
+    b11.degrees = [
+        _deg("BACHELOR", "Physics", KINABALU, award_date="2023-10-05",
+             award_date_text="5 October 2023", gpa="3.30 / 4.00", code_prefix="PHY"),
+    ]  # fmt: skip
+    b12 = Person(
+        "900112", "LECTURER_PREP", "Laila Said Al Farsi", "Laila Said Al Farsi",
+        "ليلى سعيد الفارسي", "99000112", "1998-02-11", "11/02/1998", "F",
+        "Lecturer Preparing", "LP-BIO-01", "Biology", "7",
+    )  # fmt: skip
+    b12.degrees = [
+        _deg("BACHELOR", "Biology", WEXMOOR, award_date="2022-07-15",
+             award_date_text="15 July 2022", gpa="3.40 / 4.00", code_prefix="BIO"),
+    ]  # fmt: skip
+    b13 = Person(
+        "900113", "INTERNAL_REPLACEMENT", "Badr Sultan Al Harthy", "Badr Sultan Al Harthy",
+        "بدر سلطان الحارثي", "99000113", "1985-08-28", "28/08/1985", "M",
+        "Lecturer", "IR-PHY-01", "Physics", "7",
+    )  # fmt: skip
+    b13.degrees = [
+        _deg("BACHELOR", "Physics", NORTHBAY, award_date="2008-06-28",
+             award_date_text="28 June 2008", gpa="3.20 / 4.00", code_prefix="PHY"),
+        _deg("MASTER", "Physics", NORTHBAY, award_date="2016-06-30",
+             award_date_text="30 June 2016", gpa="3.45 / 4.00", code_prefix="PHM"),
+    ]  # fmt: skip
+    b14 = Person(
+        "900114", "INTERNAL_REPLACEMENT", "Zainab Mubarak Al Balushi", "Zainab Mubarak Al Balushi",
+        "زينب مبارك البلوشي", "99000114", "1991-07-09", "09/07/1991", "F",
+        "Lecturer", "IR-BIO-01", "Biology", None,
+    )  # fmt: skip
+    b14.degrees = [
+        _deg("BACHELOR", "Biology", COOLABAH, award_date="2013-12-06",
+             award_date_text="6 December 2013", gpa="78%", code_prefix="BIO"),
+        _deg("MASTER", "Biology", MAPLECREST, award_date="2017-06-09",
+             award_date_text="9 June 2017", gpa="82%", code_prefix="BIM"),
+    ]  # fmt: skip
+    b15 = Person(
+        "900115", "LECTURER_PREP", "Majid Hamood Al Riyami", "Majid Hamood Al Riyami",
+        "ماجد حمود الريامي", "99000115", "2001-10-23", "23/10/2001", "M",
+        "Lecturer Preparing", "LP-CS-01", "Computer Science", None,
+    )  # fmt: skip
+    b15.degrees = [
+        _deg("BACHELOR", "Computer Science", WEXMOOR, award_date="2024-07-10",
+             award_date_text="10 July 2024", gpa=None,
+             classification="Upper Second Class Honours", code_prefix="CSC"),
+    ]  # fmt: skip
+    # Omani transcripts that print a percentage and the same result out of 4.
+    b16 = Person(
+        "900116", "LECTURER_PREP", "Noor Yahya Al Rashdi", "Noor Yahya Al Rashdi",
+        "نور يحيى الراشدي", "99000116", "2000-05-17", "17/05/2000", "F",
+        "Lecturer Preparing", "LP-CHE-01", "Chemistry", None,
+    )  # fmt: skip
+    b16.degrees = [
+        _deg("BACHELOR", "Chemistry", NORTHBAY, award_date="2023-06-21",
+             award_date_text="21 June 2023", gpa="82%", code_prefix="CHE"),
+    ]  # fmt: skip
+    b17 = Person(
+        "900117", "LECTURER_PREP", "Faisal Amur Al Habsi", "Faisal Amur Al Habsi",
+        "فيصل عامر الحبسي", "99000117", "1999-09-08", "08/09/1999", "M",
+        "Lecturer Preparing", "LP-MTH-01", "Mathematics", None,
+    )  # fmt: skip
+    b17.degrees = [
+        _deg("BACHELOR", "Mathematics", NORTHBAY, award_date="2022-06-22",
+             award_date_text="22 June 2022", gpa="70%", code_prefix="MTH"),
+    ]  # fmt: skip
+    return [a1, a2, a3, a4, a5, a6, a7, a8, b10, b11, b12, b13, b14, b15, b16, b17]
+
+
+def register_sno(p: Person) -> int:
+    return int(p.app_no) - 900100
 
 
 UNREGISTERED_ROW = {
@@ -971,7 +1135,7 @@ def scan_upload(
 
 
 def uploads_for(p: Person, n: int) -> tuple[list[Upload], list[str], dict[str, Any]]:
-    """Return (uploads, scenario tags, expected facts) for applicant number n (1-8)."""
+    """Return (uploads, scenario tags, expected facts) for register row n."""
     s = int(p.app_no)  # base seed
     b = p.degrees[0]
     facts: dict[str, Any] = {"dob": p.dob, "civil_id": p.civil_id, "nationality": "OM"}
@@ -1134,6 +1298,8 @@ def uploads_for(p: Person, n: int) -> tuple[list[Upload], list[str], dict[str, A
         tags = ["folder_name_transliteration_variant", "extension_format_mismatch",
                 "three_degrees", "no_phd_transcript"]  # fmt: skip
         facts.update(ielts_overall=6.5, phd_country="GB")
+    elif n >= 10:
+        return rule_case(p, n)
     else:
         m = p.degrees[1]
         good_master = text_pdf([degree_cert(p, m)])
@@ -1160,6 +1326,81 @@ def uploads_for(p: Person, n: int) -> tuple[list[Upload], list[str], dict[str, A
                 "unparsable_file_name"]  # fmt: skip
         facts.update(ielts_overall=6.5, bachelor_gpa="3.30/4.00", master_gpa="3.50/4.00")
     return up, tags, facts
+
+
+def rule_case(p: Person, n: int) -> tuple[list[Upload], list[str], dict[str, Any]]:
+    """Plain documents whose values decide one rule clearly."""
+    s, b, cgpa = int(p.app_no), p.degrees[0], "Cumulative GPA (CGPA)"
+    facts: dict[str, Any] = {"dob": p.dob, "civil_id": p.civil_id, "nationality": "OM"}
+    front = id_card(p)
+    card = scanned_image(front, s + 1, dpi=300).convert("RGB")
+
+    def papers(d: Degree, slot: str, seed: int) -> list[Upload]:
+        gpa = str(d.gpa).split(" ")[0]
+        return [
+            scan_upload(slot, "certificate.pdf", [degree_cert(p, d)], seed, f"{d.level}_CERT"),
+            scan_upload(f"{slot}_Tanscript_", "transcript.pdf", transcript(p, d, 1, cgpa, gpa),
+                        seed + 1, f"{d.level}_TRANSCRIPT"),
+        ]  # fmt: skip
+
+    up = [Upload(None, "civil_id.jpg", jpeg_bytes(card), "jpeg", [seg("NATIONAL_ID")], [front])]
+    if n == 15:  # a class and no number: the certificate and the decision are enough
+        cert = scan_upload("Bachelor", "certificate.pdf", [degree_cert(p, b)], s + 2,
+                           "BACHELOR_CERT")  # fmt: skip
+        decision = equivalency(p, b, "EQ/2024/8810", "20/11/2024", None)
+        up += [cert, scan_upload(None, "equivalency.pdf", [decision], s + 3, "EQUIVALENCY")]
+        facts.update(bachelor_country="GB", bachelor_award_date=b.award_date, has_equivalency=True)
+        return up, ["uk_class_without_a_number"], facts
+    if n in (16, 17):
+        four = "3.28" if n == 16 else "2.80"
+        cert = scan_upload("Bachelor", "certificate.pdf", [degree_cert(p, b)], s + 2,
+                           "BACHELOR_CERT")  # fmt: skip
+        marks = transcript(p, b, 1, "Cumulative Average", str(b.gpa), None, four, n == 17)
+        report = toefl_report(p, ("23", "24", "22", "23", "92"), "18/01/2025")
+        up += [
+            cert,
+            scan_upload("Bachelor_Tanscript_", "transcript.pdf", marks, s + 3,
+                        "BACHELOR_TRANSCRIPT"),
+            scan_upload("IELTS", "TOEFL.pdf", [report], s + 4, "TOEFL_REPORT"),
+        ]  # fmt: skip
+        facts.update(bachelor_gpa=f"{four}/4.00", toefl_total=92)
+        return up, ["percentage_and_gpa_out_of_4"], facts
+    up += papers(b, "Bachelor", s + 2)
+    if n == 10:
+        trf = ielts_trf(p, ("6.0", "6.5", "5.5", "6.0", "6.0"), True, "25XX900110SALH001A",
+                        "15/03/2025")  # fmt: skip
+        up.append(scan_upload("IELTS", "IELTS.pdf", [trf], s + 4, "IELTS_TRF"))
+        facts.update(bachelor_gpa="3.50/4.00", ielts_overall=6.0, ielts_ukvi=True)
+        return up, ["ukvi_ielts_below_6_5"], facts
+    if n == 11:
+        report = toefl_report(p, ("24", "25", "22", "24", "95"), "08/02/2025")
+        up.append(scan_upload("IELTS", "TOEFL.pdf", [report], s + 4, "TOEFL_REPORT"))
+        facts.update(bachelor_gpa="3.30/4.00", toefl_total=95, has_equivalency=False)
+        return up, ["toefl_report", "foreign_bachelor_without_equivalency"], facts
+    if n == 12:
+        decision = equivalency(p, b, "EQ/2022/5120", "11/10/2022", "Very Good")
+        trf = ielts_trf(p, ("7.0", "7.5", "6.5", "7.0", "7.0"), True, "22XX900112LAIF001A",
+                        "11/06/2022")  # fmt: skip
+        up.append(scan_upload(None, "equivalency.pdf", [decision], s + 4, "EQUIVALENCY"))
+        up.append(scan_upload("IELTS", "IELTS.pdf", [trf], s + 5, "IELTS_TRF"))
+        facts.update(bachelor_gpa="3.40/4.00", ielts_overall=7.0, ielts_ukvi=True,
+                     bachelor_country="GB", bachelor_award_date=b.award_date,
+                     has_equivalency=True)  # fmt: skip
+        return up, ["uk_graduate_too_early", "ielts_older_than_two_years"], facts
+    up += papers(p.degrees[1], "Master", s + 4)
+    if n == 14:
+        decision = equivalency(p, p.degrees[1], "EQ/2017/3307", "18/10/2017", None)
+        report = pte_report(p, ("60", "63", "61", "64", "62"), "17/04/2025")
+        up.append(scan_upload(None, "equivalency.pdf", [decision], s + 6, "EQUIVALENCY"))
+        up.append(scan_upload("IELTS", "PTE.pdf", [report], s + 7, "OTHER_CERT"))
+        facts.update(bachelor_gpa="78%", master_gpa="82%", pte_overall=62, has_equivalency=True)
+        return up, ["australian_and_canadian_percentages", "pte_report"], facts
+    trf = ielts_trf(p, ("7.0", "7.5", "6.5", "7.0", "7.0"), False, "25XX900113BADH001A",
+                    "22/02/2025")  # fmt: skip
+    up.append(scan_upload("IELTS", "IELTS.pdf", [trf], s + 6, "IELTS_TRF"))
+    facts.update(bachelor_gpa="3.20/4.00", master_gpa="3.45/4.00", ielts_overall=7.0,
+                 age_on_2025_08_28=40)  # fmt: skip
+    return up, ["age_exactly_40_on_closing_date"], facts
 
 
 def page_label(number: int, page: Page) -> dict[str, Any]:
@@ -1195,10 +1436,14 @@ def write_register(path: Path, ps: list[Person]) -> None:
     cols = ["Sno", "Candidate Name", "ID", "Country", "English", "JobCode", "Specialization",
             "JobType", "Program Code"]  # fmt: skip
     ws.append(cols)
-    for i, p in enumerate(ps, start=1):
+    numbered = {register_sno(p): p for p in ps}
+    for i in range(1, max(numbered) + 1):
+        if i == UNREGISTERED_ROW["Sno"]:
+            ws.append([UNREGISTERED_ROW[c] for c in cols])
+            continue
+        p = numbered[i]
         ws.append([i, p.register_name, p.register_id or p.civil_id, "Oman", p.english_claim,
                    p.job_code, p.specialization, p.job_type, p.route])  # fmt: skip
-    ws.append([UNREGISTERED_ROW[c] for c in cols])
     fixed = datetime(2025, 9, 1)
     wb.properties.created = fixed
     wb.properties.modified = fixed
@@ -1217,7 +1462,8 @@ def generate(out: Path) -> None:
         "skipped_files": ["LECTURER_PREP/~$announcement.docx"],
         "applicants": [],
     }
-    for n, p in enumerate(ps, start=1):
+    for p in ps:
+        n = register_sno(p)
         folder = root / p.route / p.folder
         folder.mkdir(parents=True, exist_ok=True)
         ups, tags, facts = uploads_for(p, n)

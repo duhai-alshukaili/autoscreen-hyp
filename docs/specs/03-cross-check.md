@@ -44,7 +44,7 @@ How the checks are applied:
 - **`CHK-MRZ-DIGITS`** reads the zone by fixed positions from the left and adds no missing character. The overall check digit is used only when the line is complete. The positions come from published descriptions of ICAO 9303 part 5, not from the document itself (see `verify/mrz.py`).
 - A zone that differs from the printed civil number is not a conflict, because it may hold the card's own number.
 - `CHK-IELTS-MEAN` passes when the five bands of one reading add up.
-- `CHK-RANGE` uses the run date, or `--as-of`, as today. The age limits are in `config/settings.yaml`. It does not check bands on a TOEFL report.
+- `CHK-RANGE` uses the run date, or `--as-of`, as today. The age limits are in `config/settings.yaml`. It does not check bands on a TOEFL report, or on a page that both readings call `OTHER_CERT` (such as a PTE report). Neither does `CHK-IELTS-MEAN`.
 
 A rejected or dropped value is recorded as an issue with its reason. It is not turned into "absent". Confirm the ICAO and IELTS rounding rules against their published specifications and cite the source in the code.
 
@@ -98,6 +98,9 @@ Build one `ApplicantFacts` record, as in Option 1. The ID card is the reference 
 - **Facts come only from suitable documents**, listed in `config/reference/field_sources.yaml`. Nationality, for example, comes from the ID card and not from a certificate that mentions a country. Values on other pages can only raise a conflict. A page counts as a type only if the other reading says the same, says `UNKNOWN`, or failed.
 - **What raises a conflict (`CHK-CROSS-DOC`).** A `HIGH` value on any page, or a `MEDIUM` or `CONFLICT` value on an equally good or better source when none of its readings gives the fact. **An unclear reading does not override a value that a valid machine-readable zone confirms** (decided 28 December 2026): there, both readings must agree on the other value to raise a conflict. Titles and classifications are not compared between documents, because each document words them differently.
 - **A document in another person's name** raises the blocking issue `name_mismatch`. Names are compared within one script, with the limit `linking.name_match_min`.
+- **UKVI** counts when a reading names it anywhere in the test's name, UKVI field or module. It is `HIGH` when both readings do.
+- **Which English test it is** comes from the printed name in both readings, not from the page type. A real model called a made-up PTE report a TOEFL report, so its score would have been judged on the wrong scale. The page type counts only for a reading that gives no name. If the readings do not show the same known test, the test is unnamed and the English rule gives `UNKNOWN`. The names of PTE and Cambridge tests are in `english_equivalents.yaml`.
+- **Proof of a degree** (`award_evidence`) needs a certificate, graduation letter or equivalency decision. A transcript alone does not prove an award.
 - **`gpa_4` needs a `HIGH` scale on the same page as the GPA.** A scale printed beside the GPA, as in "3.10 out of 4.00", counts (`scale_beside_gpa`). Without a printed scale there is no `gpa_4`. Open question 12 asks whether the committee allows an assumption; the switch is `checks.assume_gpa_scale_4`, default no.
 
 - A percentage or a UK degree class has no `gpa_4` until the committee approves a conversion table.

@@ -157,3 +157,9 @@ def test_two_files_with_one_name_stop() -> None:
     rows = [_row("major", "x"), _row("major", "y", file="other/a.pdf")]
     with pytest.raises(TruthProblem):
         score(rows, _truth(major="x"))
+
+
+def test_a_year_in_brackets_is_the_year() -> None:
+    assert compare("award_date", "(2019)", ["2019"]) is Outcome.RIGHT
+    assert compare("award_date", "(2019)", ["2018"]) is Outcome.WRONG
+    assert compare("award_date", "(2019)", ["30 August 2019"]) is Outcome.WRONG

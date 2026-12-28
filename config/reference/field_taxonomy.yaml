@@ -1,0 +1,9 @@
+# NOT SUPPLIED YET. Until the committee supplies it, rules that need it give UNKNOWN (review).
+# Remove the status line when the table is filled in. Do not enter guesses.
+#
+# Which field each major belongs to. Used by IR-FIELD. Majors compare without case.
+# Format:
+#   fields:
+#     <FIELD CODE>: [<major as printed>, <another form>]
+status: NOT_SUPPLIED
+fields: {}

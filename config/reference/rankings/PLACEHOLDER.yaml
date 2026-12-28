@@ -1,0 +1,12 @@
+# NOT SUPPLIED YET. Until the committee supplies it, rules that need it give UNKNOWN (review).
+# Remove the status line when the table is filled in. Do not enter guesses.
+#
+# One file for each edition, such as QS_2019.yaml. Used by IR-RANK-L and IR-RANK-AP.
+# Institutions must be listed under every name that certificates may print.
+# Format:
+#   ranking: QS            # QS, THE or Shanghai
+#   year: <year>
+#   size: <number of institutions ranked in this edition>
+#   institutions:
+#     - {names: [<name>, <another form>], rank: "<rank, or a band such as 801-1000>"}
+status: NOT_SUPPLIED

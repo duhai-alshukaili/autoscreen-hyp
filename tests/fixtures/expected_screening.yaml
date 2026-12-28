@@ -1,0 +1,21 @@
+# What the rules must give for each made-up applicant when every page is read perfectly and the
+# committee has supplied no tables beyond the exempt countries, or only
+# proposed conversion tables. Written by hand from the
+# announcements, before the models read the pages. Rules that are not assessed are left out.
+# A misreading may turn PASS or FAIL into UNKNOWN. It must never turn one into the other.
+'900101': {class: ELIGIBLE, LP-NAT: PASS, LP-AGE: PASS, LP-DEG: PASS, LP-GPA: PASS, LP-ENG: PASS, LP-EQV: PASS}
+'900102': {class: INELIGIBLE, LP-NAT: PASS, LP-AGE: PASS, LP-DEG: PASS, LP-GPA: FAIL, LP-ENG: UNKNOWN, LP-EQV: PASS}  # GPA 2.85, no English test
+'900103': {class: ELIGIBLE, LP-NAT: PASS, LP-AGE: PASS, LP-DEG: PASS, LP-GPA: PASS, LP-ENG: PASS, LP-EQV: PASS}  # aged exactly 30, IELTS exactly 6.5
+'900104': {class: NEEDS_REVIEW, LP-NAT: PASS, LP-AGE: PASS, LP-DEG: PASS, LP-GPA: UNKNOWN, LP-ENG: PASS, LP-EQV: PASS}  # 72%, exempt from the test
+'900105': {class: NEEDS_REVIEW, LP-NAT: PASS, LP-AGE: PASS, LP-DEG: PASS, LP-GPA: PASS, LP-ENG: UNKNOWN, LP-EQV: UNKNOWN}  # not UKVI; no page prints the country
+'900110': {class: INELIGIBLE, LP-NAT: PASS, LP-AGE: PASS, LP-DEG: PASS, LP-GPA: PASS, LP-ENG: FAIL, LP-EQV: PASS}  # UKVI IELTS 6.0
+'900111': {class: NEEDS_REVIEW, LP-NAT: PASS, LP-AGE: PASS, LP-DEG: PASS, LP-GPA: PASS, LP-ENG: PASS, LP-EQV: UNKNOWN}  # TOEFL 95, foreign degree without a decision
+'900112': {class: INELIGIBLE, LP-NAT: PASS, LP-AGE: PASS, LP-DEG: PASS, LP-GPA: PASS, LP-ENG: FAIL, LP-EQV: PASS}  # test too old, UK degree too early
+'900106': {class: NEEDS_REVIEW, IR-NAT: PASS, IR-AGE-L: PASS, IR-DEG-L: PASS, IR-GPA-L: UNKNOWN, IR-RANK-L: UNKNOWN, IR-FIELD: UNKNOWN, IR-ENG-L: PASS, IR-ENG-EN: UNKNOWN, IR-ACCRED: PASS, IR-BRANCH: UNKNOWN}  # bachelor's 82%
+'900107': {class: NEEDS_REVIEW, IR-NAT: PASS, IR-AGE-AP: PASS, IR-DEG-AP: PASS, IR-RANK-AP: UNKNOWN, IR-FIELD: UNKNOWN, IR-ENG-AP: PASS, IR-ENG-EN: UNKNOWN, IR-ACCRED: PASS, IR-BRANCH: UNKNOWN}
+'900108': {class: NEEDS_REVIEW, IR-NAT: PASS, IR-AGE-L: PASS, IR-DEG-L: PASS, IR-GPA-L: PASS, IR-RANK-L: UNKNOWN, IR-FIELD: UNKNOWN, IR-ENG-L: PASS, IR-ENG-EN: UNKNOWN, IR-ACCRED: UNKNOWN, IR-BRANCH: UNKNOWN}  # foreign master's without a decision
+'900113': {class: INELIGIBLE, IR-NAT: PASS, IR-AGE-L: FAIL, IR-DEG-L: PASS, IR-GPA-L: PASS, IR-RANK-L: UNKNOWN, IR-FIELD: UNKNOWN, IR-ENG-L: PASS, IR-ENG-EN: PASS, IR-ACCRED: PASS, IR-BRANCH: UNKNOWN}  # 40 on the closing date
+'900114': {class: NEEDS_REVIEW, IR-NAT: PASS, IR-AGE-L: PASS, IR-DEG-L: PASS, IR-GPA-L: UNKNOWN, IR-RANK-L: UNKNOWN, IR-FIELD: UNKNOWN, IR-ENG-L: UNKNOWN, IR-ENG-EN: UNKNOWN, IR-ACCRED: PASS, IR-BRANCH: UNKNOWN}  # Australian 78%, Canadian 82%, PTE 62
+'900115': {class: NEEDS_REVIEW, LP-NAT: PASS, LP-AGE: PASS, LP-DEG: PASS, LP-GPA: UNKNOWN, LP-ENG: PASS, LP-EQV: PASS}  # UK upper second, no number
+'900116': {class: ELIGIBLE, LP-NAT: PASS, LP-AGE: PASS, LP-DEG: PASS, LP-GPA: PASS, LP-ENG: PASS, LP-EQV: PASS}  # Omani transcript with 82% and 3.28 out of 4
+'900117': {class: INELIGIBLE, LP-NAT: PASS, LP-AGE: PASS, LP-DEG: PASS, LP-GPA: FAIL, LP-ENG: PASS, LP-EQV: PASS}  # 70% (2.80 / 4.00)

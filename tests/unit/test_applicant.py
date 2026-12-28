@@ -308,3 +308,111 @@ def test_failed_pages_stay_visible(run: Any) -> None:
     got = run([(None, None)], [card()])
     assert got.inventory.unknowns == ("F1#p1-1",)
     assert got.facts.identity.dob.confidence is HIGH
+
+
+# --- facts for the rules ----------------------------------------------------
+
+
+def test_ukvi_is_taken_from_any_field_that_names_it(run: Any) -> None:
+    named = ielts(name="IELTS for UKVI", overall="7.0")
+    marked = ielts(name="IELTS", is_ukvi="IELTS for UKVI", overall="7.0")
+    silent = ielts(name="IELTS", overall="7.0")
+
+    def ukvi(*pair: Any) -> Any:
+        return run([pair]).facts.english[0].is_ukvi
+
+    both = ukvi(named, marked)
+    assert (both.value, both.confidence) == ("ukvi", HIGH)
+    assert both.first.raw == both.second.raw == "IELTS for UKVI"
+    assert ukvi(named, silent).confidence is MEDIUM
+    assert ukvi(silent, silent) is None
+
+
+OTHER, IELTS, TOEFL = "OTHER_CERT", "IELTS_TRF", "TOEFL_REPORT"
+PTE, UNSURE = [("PTE", "62")], [(None, "62")]
+
+
+@pytest.mark.parametrize(
+    ("first", "second", "want"),
+    [
+        ((OTHER, "PTE Academic"), (OTHER, "Pearson Test of English Academic"), PTE),
+        # Seen with the real models: the page type is wrong, the printed name is right.
+        ((TOEFL, "Pearson Test of English"), ("UNKNOWN", "Pearson Test of English"), PTE),
+        ((TOEFL, "PTE Academic"), (TOEFL, "PTE Academic"), PTE),
+        ((TOEFL, "PTE Academic"), (OTHER, "PTE Academic"), PTE),
+        ((OTHER, "PTE Academic"), (OTHER, "C1 Advanced"), UNSURE),
+        ((OTHER, "PTE Academic"), (OTHER, None), UNSURE),
+        ((TOEFL, "PTE Academic"), (TOEFL, None), UNSURE),
+        ((TOEFL, "Duolingo English Test"), (TOEFL, "Duolingo English Test"), UNSURE),
+        ((TOEFL, None), ("UNKNOWN", None), UNSURE),
+        ((TOEFL, "TOEFL iBT"), (TOEFL, None), [("TOEFL", "62")]),
+        ((TOEFL, None), (TOEFL, None), [("TOEFL", "62")]),
+        ((OTHER, "ICDL"), (OTHER, "ICDL"), []),
+        (("CV", "PTE Academic"), ("CV", "PTE Academic"), []),
+    ],
+)
+def test_the_printed_name_decides_which_test_it_is(
+    run: Any, first: Any, second: Any, want: Any
+) -> None:
+    def page(kind: str, name: str | None) -> Any:
+        named = {"name": name} if name else {}
+        return {**ielts(**named, overall="62"), "doc_type": kind}
+
+    english = run([(page(*first), page(*second))]).facts.english
+    assert [(e.test, e.overall.value) for e in english] == want
+
+
+@pytest.mark.parametrize(
+    ("transcript", "certificate", "want"),
+    [
+        # each: GPA and scale as the two readers give them; then value, scale, gpa_4, confidence
+        ((("3.28", "4.00"),) * 2, "82%", ("3.28", "4", 3.28, HIGH)),
+        ((("2.80", "4.00"), ("70% (2.80 / 4.00)", "4.00")), "70%", ("2.8", "4", 2.8, HIGH)),
+        # One reader copied the percentage: one reading of the GPA is not enough, and the
+        # percentage on the certificate does not take its place.
+        ((("3.28", "4.00"), ("82%", "4.00")), "82%", ("3.28", "4", None, MEDIUM)),
+        ((("82%", None),) * 2, "82%", ("82", "%", None, HIGH)),
+    ],
+)
+def test_the_printed_gpa_out_of_4_comes_before_a_percentage(
+    run: Any, transcript: Any, certificate: str, want: Any
+) -> None:
+    def marks(gpa: str, scale: str | None) -> Any:
+        return paper("TRANSCRIPT", deg(gpa=(gpa, "Cumulative GPA"), gpa_scale=scale))
+
+    first, second = transcript
+    files = (
+        [(marks(*first), marks(*second))],
+        [paper("DEGREE_CERTIFICATE", deg(gpa=certificate))],
+    )
+    for order in (files, files[::-1]):
+        got = run(*order)
+        d = bachelor(got)
+        assert (d.gpa_raw.value, d.gpa_scale, d.gpa_4, d.gpa_raw.confidence) == want
+        assert got.facts.conflicts == ()
+
+
+def test_a_transcript_alone_proves_no_award(run: Any) -> None:
+    paper_only = bachelor(run([paper("TRANSCRIPT", deg(major="Art"))]))
+    assert paper_only.level_evidence.confidence is HIGH and paper_only.award_evidence is None
+    certificate = paper("DEGREE_CERTIFICATE", deg(major="Art"))
+    assert bachelor(run([certificate])).award_evidence.confidence is HIGH
+
+
+def test_the_decision_itself_is_the_evidence(run: Any) -> None:
+    got = bachelor(
+        run(
+            [paper("DEGREE_CERTIFICATE", deg(major="Art"))],
+            [paper("EQUIVALENCY", deg(major="Art"))],
+        )
+    )
+    assert got.has_equivalency is True
+    assert got.equivalency_evidence.doc_id.startswith("F2")
+
+
+def test_two_names_of_one_test_agree(run: Any) -> None:
+    pages = [
+        {**ielts(name=n), "doc_type": "OTHER_CERT"} for n in ("PTE", "Pearson Test of English")
+    ]
+    name = next(v for v in run([tuple(pages)]).values if v.field == "english_test.name")
+    assert (name.value, name.confidence) == ("pte", HIGH)

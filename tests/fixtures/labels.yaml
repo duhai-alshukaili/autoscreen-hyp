@@ -1719,3 +1719,1128 @@ applicants:
         - 09/09/2019
     scenarios:
     - page_with_two_degrees
+- application_number: '900110'
+  route: LECTURER_PREP
+  folder: Salma Nasser Al Hinai
+  register_sno: 10
+  register_name: Salma Nasser Al Hinai
+  job_type: Lecturer Preparing
+  scenarios:
+  - ukvi_ielts_below_6_5
+  facts:
+    dob: '2000-04-03'
+    civil_id: '99000110'
+    nationality: OM
+    bachelor_gpa: 3.50/4.00
+    ielts_overall: 6.0
+    ielts_ukvi: true
+  files:
+  - file: 900110_07ff2a8a-dcd5-5a84-b1cf-e5f4d074ff91civil_id.jpg
+    slot: null
+    original_name: civil_id.jpg
+    real_format: jpeg
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: NATIONAL_ID
+    pages:
+    - page: 1
+      page_type: NATIONAL_ID
+      values:
+        holder_name_en: SALMA NASSER AL HINAI
+        holder_name_ar: سلمى ناصر الهنائي
+        civil_id_number: '99000110'
+        date_of_birth: 03/04/2000
+        nationality: OMANI
+      traps:
+        date_of_birth:
+        - 14/02/2029
+  - file: 900110_Bachelorfbbdc72a-785b-56b7-825a-6a29d9139439certificate.pdf
+    slot: Bachelor
+    original_name: certificate.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: BACHELOR_CERT
+    pages:
+    - page: 1
+      page_type: DEGREE_CERTIFICATE
+      values:
+        holder_name_en: Salma Nasser Al Hinai
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Science
+          major: Computer Science
+          institution: Northbay College of Applied Sciences
+          institution_country: Sultanate of Oman
+          award_date: 22 June 2022
+          gpa: '3.50'
+          gpa_scale: '4.00'
+  - file: 900110_Bachelor_Tanscript_7391b430-3319-5829-849d-e7219ab9da6btranscript.pdf
+    slot: Bachelor_Tanscript_
+    original_name: transcript.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: BACHELOR_TRANSCRIPT
+    pages:
+    - page: 1
+      page_type: TRANSCRIPT
+      values:
+        holder_name_en: Salma Nasser Al Hinai
+        other_id_numbers:
+        - '20190110'
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Science
+          major: Computer Science
+          institution: Northbay College of Applied Sciences
+          award_date: 22 June 2022
+          gpa: '3.50'
+          gpa_scale: '4.00'
+      traps:
+        civil_id_number:
+        - '20190110'
+        gpa:
+        - '3.29'
+        - '3.58'
+        - '3.45'
+        - '3.62'
+        - '3.41'
+        - '3.65'
+  - file: 900110_IELTSefdab730-ed8c-5022-9059-9087332a7abcIELTS.pdf
+    slot: IELTS
+    original_name: IELTS.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: IELTS_TRF
+    pages:
+    - page: 1
+      page_type: IELTS_TRF
+      values:
+        holder_name_en: SALMA NASSER AL HINAI
+        other_id_numbers:
+        - '000110'
+        date_of_birth: 03/04/2000
+        nationality: OMAN
+        english_test:
+          name: IELTS
+          overall: '6.0'
+          listening: '6.0'
+          reading: '6.5'
+          writing: '5.5'
+          speaking: '6.0'
+          test_date: 15/03/2025
+          module: ACADEMIC
+          is_ukvi: IELTS for UKVI
+      traps:
+        civil_id_number:
+        - '000110'
+        date_of_birth:
+        - 15/03/2025
+- application_number: '900111'
+  route: LECTURER_PREP
+  folder: Tariq Humaid Al Jabri
+  register_sno: 11
+  register_name: Tariq Humaid Al Jabri
+  job_type: Lecturer Preparing
+  scenarios:
+  - toefl_report
+  - foreign_bachelor_without_equivalency
+  facts:
+    dob: '1999-12-19'
+    civil_id: '99000111'
+    nationality: OM
+    bachelor_gpa: 3.30/4.00
+    toefl_total: 95
+    has_equivalency: false
+  files:
+  - file: 900111_259bf4b5-e4cc-5a39-a673-f7a20f82b2edcivil_id.jpg
+    slot: null
+    original_name: civil_id.jpg
+    real_format: jpeg
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: NATIONAL_ID
+    pages:
+    - page: 1
+      page_type: NATIONAL_ID
+      values:
+        holder_name_en: TARIQ HUMAID AL JABRI
+        holder_name_ar: طارق حميد الجابري
+        civil_id_number: '99000111'
+        date_of_birth: 19/12/1999
+        nationality: OMANI
+      traps:
+        date_of_birth:
+        - 14/02/2029
+  - file: 900111_Bachelor486cc60e-4d92-5323-87da-53049cd1120ccertificate.pdf
+    slot: Bachelor
+    original_name: certificate.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: BACHELOR_CERT
+    pages:
+    - page: 1
+      page_type: DEGREE_CERTIFICATE
+      values:
+        holder_name_en: Tariq Humaid Al Jabri
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Science
+          major: Physics
+          institution: Kinabalu Metropolitan University
+          institution_country: Malaysia
+          award_date: 5 October 2023
+          gpa: '3.30'
+          gpa_scale: '4.00'
+  - file: 900111_Bachelor_Tanscript_0cd63373-3a69-5e40-95ff-d123720d647ctranscript.pdf
+    slot: Bachelor_Tanscript_
+    original_name: transcript.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: BACHELOR_TRANSCRIPT
+    pages:
+    - page: 1
+      page_type: TRANSCRIPT
+      values:
+        holder_name_en: Tariq Humaid Al Jabri
+        other_id_numbers:
+        - '20190111'
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Science
+          major: Physics
+          institution: Kinabalu Metropolitan University
+          award_date: 5 October 2023
+          gpa: '3.30'
+          gpa_scale: '4.00'
+      traps:
+        civil_id_number:
+        - '20190111'
+        gpa:
+        - '3.09'
+        - '3.38'
+        - '3.25'
+        - '3.42'
+        - '3.21'
+        - '3.45'
+  - file: 900111_IELTScd339c74-d7ef-5835-b86b-2af762d06388TOEFL.pdf
+    slot: IELTS
+    original_name: TOEFL.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: TOEFL_REPORT
+    pages:
+    - page: 1
+      page_type: TOEFL_REPORT
+      values:
+        holder_name_en: Tariq Humaid Al Jabri
+        other_id_numbers:
+        - 0000 0000 000111
+        date_of_birth: 19/12/1999
+        english_test:
+          name: TOEFL iBT
+          overall: '95'
+          listening: '25'
+          reading: '24'
+          writing: '24'
+          speaking: '22'
+          test_date: 08/02/2025
+      traps:
+        date_of_birth:
+        - 08/02/2025
+- application_number: '900112'
+  route: LECTURER_PREP
+  folder: Laila Said Al Farsi
+  register_sno: 12
+  register_name: Laila Said Al Farsi
+  job_type: Lecturer Preparing
+  scenarios:
+  - uk_graduate_too_early
+  - ielts_older_than_two_years
+  facts:
+    dob: '1998-02-11'
+    civil_id: '99000112'
+    nationality: OM
+    bachelor_gpa: 3.40/4.00
+    ielts_overall: 7.0
+    ielts_ukvi: true
+    bachelor_country: GB
+    bachelor_award_date: '2022-07-15'
+    has_equivalency: true
+  files:
+  - file: 900112_72964930-110c-5d3a-b7c0-3deb11d26598civil_id.jpg
+    slot: null
+    original_name: civil_id.jpg
+    real_format: jpeg
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: NATIONAL_ID
+    pages:
+    - page: 1
+      page_type: NATIONAL_ID
+      values:
+        holder_name_en: LAILA SAID AL FARSI
+        holder_name_ar: ليلى سعيد الفارسي
+        civil_id_number: '99000112'
+        date_of_birth: 11/02/1998
+        nationality: OMANI
+      traps:
+        date_of_birth:
+        - 14/02/2029
+  - file: 900112_Bachelor8d68cd2a-ddd9-514c-bb4b-d61ae9c5ef71certificate.pdf
+    slot: Bachelor
+    original_name: certificate.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: BACHELOR_CERT
+    pages:
+    - page: 1
+      page_type: DEGREE_CERTIFICATE
+      values:
+        holder_name_en: Laila Said Al Farsi
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Science
+          major: Biology
+          institution: Wexmoor University
+          institution_country: United Kingdom
+          award_date: 15 July 2022
+          gpa: '3.40'
+          gpa_scale: '4.00'
+  - file: 900112_Bachelor_Tanscript_498e42c4-deb6-5253-9fe9-79548821dcb7transcript.pdf
+    slot: Bachelor_Tanscript_
+    original_name: transcript.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: BACHELOR_TRANSCRIPT
+    pages:
+    - page: 1
+      page_type: TRANSCRIPT
+      values:
+        holder_name_en: Laila Said Al Farsi
+        other_id_numbers:
+        - '20190112'
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Science
+          major: Biology
+          institution: Wexmoor University
+          award_date: 15 July 2022
+          gpa: '3.40'
+          gpa_scale: '4.00'
+      traps:
+        civil_id_number:
+        - '20190112'
+        gpa:
+        - '3.19'
+        - '3.48'
+        - '3.35'
+        - '3.52'
+        - '3.31'
+        - '3.55'
+  - file: 900112_61fb9269-8dda-5aae-9772-96830e41a426equivalency.pdf
+    slot: null
+    original_name: equivalency.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: EQUIVALENCY
+    pages:
+    - page: 1
+      page_type: EQUIVALENCY
+      values:
+        holder_name_en: Laila Said Al Farsi
+        civil_id_number: '99000112'
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Science
+          major: Biology
+          institution: Wexmoor University
+          institution_country: United Kingdom
+          classification: Very Good
+        equivalency:
+          decision_date: 11/10/2022
+          decision_reference: EQ/2022/5120
+      traps:
+        award_date:
+        - 11/10/2022
+  - file: 900112_IELTSe8d5b352-0382-5e70-b2cd-813749b36ec2IELTS.pdf
+    slot: IELTS
+    original_name: IELTS.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: IELTS_TRF
+    pages:
+    - page: 1
+      page_type: IELTS_TRF
+      values:
+        holder_name_en: LAILA SAID AL FARSI
+        other_id_numbers:
+        - '000112'
+        date_of_birth: 11/02/1998
+        nationality: OMAN
+        english_test:
+          name: IELTS
+          overall: '7.0'
+          listening: '7.0'
+          reading: '7.5'
+          writing: '6.5'
+          speaking: '7.0'
+          test_date: 11/06/2022
+          module: ACADEMIC
+          is_ukvi: IELTS for UKVI
+      traps:
+        civil_id_number:
+        - '000112'
+        date_of_birth:
+        - 11/06/2022
+- application_number: '900113'
+  route: INTERNAL_REPLACEMENT
+  folder: Badr Sultan Al Harthy
+  register_sno: 13
+  register_name: Badr Sultan Al Harthy
+  job_type: Lecturer
+  scenarios:
+  - age_exactly_40_on_closing_date
+  facts:
+    dob: '1985-08-28'
+    civil_id: '99000113'
+    nationality: OM
+    bachelor_gpa: 3.20/4.00
+    master_gpa: 3.45/4.00
+    ielts_overall: 7.0
+    age_on_2025_08_28: 40
+  files:
+  - file: 900113_9838b8ff-5572-5866-8f9a-721ed4ddc7bdcivil_id.jpg
+    slot: null
+    original_name: civil_id.jpg
+    real_format: jpeg
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: NATIONAL_ID
+    pages:
+    - page: 1
+      page_type: NATIONAL_ID
+      values:
+        holder_name_en: BADR SULTAN AL HARTHY
+        holder_name_ar: بدر سلطان الحارثي
+        civil_id_number: '99000113'
+        date_of_birth: 28/08/1985
+        nationality: OMANI
+      traps:
+        date_of_birth:
+        - 14/02/2029
+  - file: 900113_Bacheloraeaa2226-5489-5ad5-b77e-fca4d97e8ee7certificate.pdf
+    slot: Bachelor
+    original_name: certificate.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: BACHELOR_CERT
+    pages:
+    - page: 1
+      page_type: DEGREE_CERTIFICATE
+      values:
+        holder_name_en: Badr Sultan Al Harthy
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Science
+          major: Physics
+          institution: Northbay College of Applied Sciences
+          institution_country: Sultanate of Oman
+          award_date: 28 June 2008
+          gpa: '3.20'
+          gpa_scale: '4.00'
+  - file: 900113_Bachelor_Tanscript_1fb30827-a174-5835-8d71-c224a73ea42dtranscript.pdf
+    slot: Bachelor_Tanscript_
+    original_name: transcript.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: BACHELOR_TRANSCRIPT
+    pages:
+    - page: 1
+      page_type: TRANSCRIPT
+      values:
+        holder_name_en: Badr Sultan Al Harthy
+        other_id_numbers:
+        - '20190113'
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Science
+          major: Physics
+          institution: Northbay College of Applied Sciences
+          award_date: 28 June 2008
+          gpa: '3.20'
+          gpa_scale: '4.00'
+      traps:
+        civil_id_number:
+        - '20190113'
+        gpa:
+        - '2.99'
+        - '3.28'
+        - '3.15'
+        - '3.32'
+        - '3.11'
+        - '3.35'
+  - file: 900113_Mastera5996c8f-ce50-5f7e-b329-5fea4d9f6961certificate.pdf
+    slot: Master
+    original_name: certificate.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: MASTER_CERT
+    pages:
+    - page: 1
+      page_type: DEGREE_CERTIFICATE
+      values:
+        holder_name_en: Badr Sultan Al Harthy
+        degrees:
+        - degree_level: MASTER
+          degree_title: Master of Science
+          major: Physics
+          institution: Northbay College of Applied Sciences
+          institution_country: Sultanate of Oman
+          award_date: 30 June 2016
+          gpa: '3.45'
+          gpa_scale: '4.00'
+  - file: 900113_Master_Tanscript_5c9876ce-2438-562b-bb72-19006a26122ftranscript.pdf
+    slot: Master_Tanscript_
+    original_name: transcript.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: MASTER_TRANSCRIPT
+    pages:
+    - page: 1
+      page_type: TRANSCRIPT
+      values:
+        holder_name_en: Badr Sultan Al Harthy
+        other_id_numbers:
+        - '20190113'
+        degrees:
+        - degree_level: MASTER
+          degree_title: Master of Science
+          major: Physics
+          institution: Northbay College of Applied Sciences
+          award_date: 30 June 2016
+          gpa: '3.45'
+          gpa_scale: '4.00'
+      traps:
+        civil_id_number:
+        - '20190113'
+        gpa:
+        - '3.24'
+        - '3.53'
+        - '3.40'
+        - '3.57'
+        - '3.36'
+        - '3.60'
+  - file: 900113_IELTS283b016a-a216-52a6-adcf-ed7850d45b82IELTS.pdf
+    slot: IELTS
+    original_name: IELTS.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: IELTS_TRF
+    pages:
+    - page: 1
+      page_type: IELTS_TRF
+      values:
+        holder_name_en: BADR SULTAN AL HARTHY
+        other_id_numbers:
+        - '000113'
+        date_of_birth: 28/08/1985
+        nationality: OMAN
+        english_test:
+          name: IELTS
+          overall: '7.0'
+          listening: '7.0'
+          reading: '7.5'
+          writing: '6.5'
+          speaking: '7.0'
+          test_date: 22/02/2025
+          module: ACADEMIC
+      traps:
+        civil_id_number:
+        - '000113'
+        date_of_birth:
+        - 22/02/2025
+- application_number: '900114'
+  route: INTERNAL_REPLACEMENT
+  folder: Zainab Mubarak Al Balushi
+  register_sno: 14
+  register_name: Zainab Mubarak Al Balushi
+  job_type: Lecturer
+  scenarios:
+  - australian_and_canadian_percentages
+  - pte_report
+  facts:
+    dob: '1991-07-09'
+    civil_id: '99000114'
+    nationality: OM
+    bachelor_gpa: 78%
+    master_gpa: 82%
+    pte_overall: 62
+    has_equivalency: true
+  files:
+  - file: 900114_25b81676-895a-57a5-b679-d98d42be4feccivil_id.jpg
+    slot: null
+    original_name: civil_id.jpg
+    real_format: jpeg
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: NATIONAL_ID
+    pages:
+    - page: 1
+      page_type: NATIONAL_ID
+      values:
+        holder_name_en: ZAINAB MUBARAK AL BALUSHI
+        holder_name_ar: زينب مبارك البلوشي
+        civil_id_number: '99000114'
+        date_of_birth: 09/07/1991
+        nationality: OMANI
+      traps:
+        date_of_birth:
+        - 14/02/2029
+  - file: 900114_Bachelor432ef0e8-5a42-5484-bdf8-4af2538c0e21certificate.pdf
+    slot: Bachelor
+    original_name: certificate.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: BACHELOR_CERT
+    pages:
+    - page: 1
+      page_type: DEGREE_CERTIFICATE
+      values:
+        holder_name_en: Zainab Mubarak Al Balushi
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Science
+          major: Biology
+          institution: Coolabah University
+          institution_country: Australia
+          award_date: 6 December 2013
+          gpa: 78%
+  - file: 900114_Bachelor_Tanscript_e9e696d9-7356-5891-9be0-533f8e3461d3transcript.pdf
+    slot: Bachelor_Tanscript_
+    original_name: transcript.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: BACHELOR_TRANSCRIPT
+    pages:
+    - page: 1
+      page_type: TRANSCRIPT
+      values:
+        holder_name_en: Zainab Mubarak Al Balushi
+        other_id_numbers:
+        - '20190114'
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Science
+          major: Biology
+          institution: Coolabah University
+          award_date: 6 December 2013
+          gpa: 78%
+      traps:
+        civil_id_number:
+        - '20190114'
+        gpa:
+        - 74%
+        - 80%
+        - 77%
+        - 80%
+        - 76%
+        - 81%
+  - file: 900114_Master65d6071d-2b56-532a-af70-ce3c4b21e343certificate.pdf
+    slot: Master
+    original_name: certificate.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: MASTER_CERT
+    pages:
+    - page: 1
+      page_type: DEGREE_CERTIFICATE
+      values:
+        holder_name_en: Zainab Mubarak Al Balushi
+        degrees:
+        - degree_level: MASTER
+          degree_title: Master of Science
+          major: Biology
+          institution: Maplecrest University
+          institution_country: Canada
+          award_date: 9 June 2017
+          gpa: 82%
+  - file: 900114_Master_Tanscript_9535b18f-cb1b-5bb4-8dae-2259fb081a13transcript.pdf
+    slot: Master_Tanscript_
+    original_name: transcript.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: MASTER_TRANSCRIPT
+    pages:
+    - page: 1
+      page_type: TRANSCRIPT
+      values:
+        holder_name_en: Zainab Mubarak Al Balushi
+        other_id_numbers:
+        - '20190114'
+        degrees:
+        - degree_level: MASTER
+          degree_title: Master of Science
+          major: Biology
+          institution: Maplecrest University
+          award_date: 9 June 2017
+          gpa: 82%
+      traps:
+        civil_id_number:
+        - '20190114'
+        gpa:
+        - 78%
+        - 84%
+        - 81%
+        - 84%
+        - 80%
+        - 85%
+  - file: 900114_a58d59f2-7547-58bd-a28c-d3b8dc0e4ffcequivalency.pdf
+    slot: null
+    original_name: equivalency.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: EQUIVALENCY
+    pages:
+    - page: 1
+      page_type: EQUIVALENCY
+      values:
+        holder_name_en: Zainab Mubarak Al Balushi
+        civil_id_number: '99000114'
+        degrees:
+        - degree_level: MASTER
+          degree_title: Master of Science
+          major: Biology
+          institution: Maplecrest University
+          institution_country: Canada
+        equivalency:
+          decision_date: 18/10/2017
+          decision_reference: EQ/2017/3307
+      traps:
+        award_date:
+        - 18/10/2017
+  - file: 900114_IELTSaa292877-7976-566f-a011-dbaf4d6fff2aPTE.pdf
+    slot: IELTS
+    original_name: PTE.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: OTHER_CERT
+    pages:
+    - page: 1
+      page_type: OTHER_CERT
+      values:
+        holder_name_en: Zainab Mubarak Al Balushi
+        other_id_numbers:
+        - PTE0009900114
+        date_of_birth: 09/07/1991
+        english_test:
+          name: PTE Academic
+          overall: '62'
+          listening: '60'
+          reading: '63'
+          writing: '64'
+          speaking: '61'
+          test_date: 17/04/2025
+      traps:
+        date_of_birth:
+        - 17/04/2025
+- application_number: '900115'
+  route: LECTURER_PREP
+  folder: Majid Hamood Al Riyami
+  register_sno: 15
+  register_name: Majid Hamood Al Riyami
+  job_type: Lecturer Preparing
+  scenarios:
+  - uk_class_without_a_number
+  facts:
+    dob: '2001-10-23'
+    civil_id: '99000115'
+    nationality: OM
+    bachelor_country: GB
+    bachelor_award_date: '2024-07-10'
+    has_equivalency: true
+  files:
+  - file: 900115_a2cf264f-27bb-5d19-af5d-8d59d05b9108civil_id.jpg
+    slot: null
+    original_name: civil_id.jpg
+    real_format: jpeg
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: NATIONAL_ID
+    pages:
+    - page: 1
+      page_type: NATIONAL_ID
+      values:
+        holder_name_en: MAJID HAMOOD AL RIYAMI
+        holder_name_ar: ماجد حمود الريامي
+        civil_id_number: '99000115'
+        date_of_birth: 23/10/2001
+        nationality: OMANI
+      traps:
+        date_of_birth:
+        - 14/02/2029
+  - file: 900115_Bachelorc34820ad-0493-5629-a279-11a3655ace55certificate.pdf
+    slot: Bachelor
+    original_name: certificate.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: BACHELOR_CERT
+    pages:
+    - page: 1
+      page_type: DEGREE_CERTIFICATE
+      values:
+        holder_name_en: Majid Hamood Al Riyami
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Science
+          major: Computer Science
+          institution: Wexmoor University
+          institution_country: United Kingdom
+          award_date: 10 July 2024
+          classification: Upper Second Class Honours
+  - file: 900115_332cd0ff-c914-56d2-9a63-40b72ad68310equivalency.pdf
+    slot: null
+    original_name: equivalency.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: EQUIVALENCY
+    pages:
+    - page: 1
+      page_type: EQUIVALENCY
+      values:
+        holder_name_en: Majid Hamood Al Riyami
+        civil_id_number: '99000115'
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Science
+          major: Computer Science
+          institution: Wexmoor University
+          institution_country: United Kingdom
+        equivalency:
+          decision_date: 20/11/2024
+          decision_reference: EQ/2024/8810
+      traps:
+        award_date:
+        - 20/11/2024
+- application_number: '900116'
+  route: LECTURER_PREP
+  folder: Noor Yahya Al Rashdi
+  register_sno: 16
+  register_name: Noor Yahya Al Rashdi
+  job_type: Lecturer Preparing
+  scenarios:
+  - percentage_and_gpa_out_of_4
+  facts:
+    dob: '2000-05-17'
+    civil_id: '99000116'
+    nationality: OM
+    bachelor_gpa: 3.28/4.00
+    toefl_total: 92
+  files:
+  - file: 900116_073ed828-2f52-5242-a920-ec2c406f9bfccivil_id.jpg
+    slot: null
+    original_name: civil_id.jpg
+    real_format: jpeg
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: NATIONAL_ID
+    pages:
+    - page: 1
+      page_type: NATIONAL_ID
+      values:
+        holder_name_en: NOOR YAHYA AL RASHDI
+        holder_name_ar: نور يحيى الراشدي
+        civil_id_number: '99000116'
+        date_of_birth: 17/05/2000
+        nationality: OMANI
+      traps:
+        date_of_birth:
+        - 14/02/2029
+  - file: 900116_Bachelor32d2d4d8-7a60-5af0-a4d8-9152d7127006certificate.pdf
+    slot: Bachelor
+    original_name: certificate.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: BACHELOR_CERT
+    pages:
+    - page: 1
+      page_type: DEGREE_CERTIFICATE
+      values:
+        holder_name_en: Noor Yahya Al Rashdi
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Science
+          major: Chemistry
+          institution: Northbay College of Applied Sciences
+          institution_country: Sultanate of Oman
+          award_date: 21 June 2023
+          gpa: 82%
+  - file: 900116_Bachelor_Tanscript_4f8adaf0-d459-5b5e-b53a-162b40604cd4transcript.pdf
+    slot: Bachelor_Tanscript_
+    original_name: transcript.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: BACHELOR_TRANSCRIPT
+    pages:
+    - page: 1
+      page_type: TRANSCRIPT
+      values:
+        holder_name_en: Noor Yahya Al Rashdi
+        other_id_numbers:
+        - '20190116'
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Science
+          major: Chemistry
+          institution: Northbay College of Applied Sciences
+          award_date: 21 June 2023
+          gpa: '3.28'
+          gpa_scale: '4.00'
+      traps:
+        civil_id_number:
+        - '20190116'
+        gpa:
+        - 78%
+        - 84%
+        - 81%
+        - 84%
+        - 80%
+        - 85%
+        - 82%
+  - file: 900116_IELTSfa4dd939-cc6b-5668-8c78-54eef65e88e9TOEFL.pdf
+    slot: IELTS
+    original_name: TOEFL.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: TOEFL_REPORT
+    pages:
+    - page: 1
+      page_type: TOEFL_REPORT
+      values:
+        holder_name_en: Noor Yahya Al Rashdi
+        other_id_numbers:
+        - 0000 0000 000116
+        date_of_birth: 17/05/2000
+        english_test:
+          name: TOEFL iBT
+          overall: '92'
+          listening: '24'
+          reading: '23'
+          writing: '23'
+          speaking: '22'
+          test_date: 18/01/2025
+      traps:
+        date_of_birth:
+        - 18/01/2025
+- application_number: '900117'
+  route: LECTURER_PREP
+  folder: Faisal Amur Al Habsi
+  register_sno: 17
+  register_name: Faisal Amur Al Habsi
+  job_type: Lecturer Preparing
+  scenarios:
+  - percentage_and_gpa_out_of_4
+  facts:
+    dob: '1999-09-08'
+    civil_id: '99000117'
+    nationality: OM
+    bachelor_gpa: 2.80/4.00
+    toefl_total: 92
+  files:
+  - file: 900117_eabb8a86-e841-5446-bba5-355817ed81decivil_id.jpg
+    slot: null
+    original_name: civil_id.jpg
+    real_format: jpeg
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: NATIONAL_ID
+    pages:
+    - page: 1
+      page_type: NATIONAL_ID
+      values:
+        holder_name_en: FAISAL AMUR AL HABSI
+        holder_name_ar: فيصل عامر الحبسي
+        civil_id_number: '99000117'
+        date_of_birth: 08/09/1999
+        nationality: OMANI
+      traps:
+        date_of_birth:
+        - 14/02/2029
+  - file: 900117_Bachelor2814f08a-1335-5709-8552-15c271021d8ccertificate.pdf
+    slot: Bachelor
+    original_name: certificate.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: BACHELOR_CERT
+    pages:
+    - page: 1
+      page_type: DEGREE_CERTIFICATE
+      values:
+        holder_name_en: Faisal Amur Al Habsi
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Science
+          major: Mathematics
+          institution: Northbay College of Applied Sciences
+          institution_country: Sultanate of Oman
+          award_date: 22 June 2022
+          gpa: 70%
+  - file: 900117_Bachelor_Tanscript_e2971f6e-c389-5d7b-b18e-83485a6fd8d9transcript.pdf
+    slot: Bachelor_Tanscript_
+    original_name: transcript.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: BACHELOR_TRANSCRIPT
+    pages:
+    - page: 1
+      page_type: TRANSCRIPT
+      values:
+        holder_name_en: Faisal Amur Al Habsi
+        other_id_numbers:
+        - '20190117'
+        degrees:
+        - degree_level: BACHELOR
+          degree_title: Bachelor of Science
+          major: Mathematics
+          institution: Northbay College of Applied Sciences
+          award_date: 22 June 2022
+          gpa: '2.80'
+          gpa_scale: '4.00'
+      traps:
+        civil_id_number:
+        - '20190117'
+        gpa:
+        - 66%
+        - 72%
+        - 69%
+        - 72%
+        - 68%
+        - 73%
+        - 70%
+  - file: 900117_IELTSf19fa92a-fc1d-5b70-8777-3d8aa3c50dd2TOEFL.pdf
+    slot: IELTS
+    original_name: TOEFL.pdf
+    real_format: pdf
+    text_layer: false
+    segments:
+    - pages:
+      - 1
+      doc_type: TOEFL_REPORT
+    pages:
+    - page: 1
+      page_type: TOEFL_REPORT
+      values:
+        holder_name_en: Faisal Amur Al Habsi
+        other_id_numbers:
+        - 0000 0000 000117
+        date_of_birth: 08/09/1999
+        english_test:
+          name: TOEFL iBT
+          overall: '92'
+          listening: '24'
+          reading: '23'
+          writing: '23'
+          speaking: '22'
+          test_date: 18/01/2025
+      traps:
+        date_of_birth:
+        - 18/01/2025

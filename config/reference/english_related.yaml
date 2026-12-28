@@ -1,0 +1,8 @@
+# NOT SUPPLIED YET. Until the committee supplies it, rules that need it give UNKNOWN (review).
+# Remove the status line when the table is filled in. Do not enter guesses.
+#
+# Specializations and job codes, as the register writes them, that count as related to English.
+# Used by IR-ENG-EN. Anything not listed counts as not related, so the list must be complete.
+status: NOT_SUPPLIED
+specializations: []
+job_codes: []

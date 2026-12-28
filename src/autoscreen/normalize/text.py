@@ -9,9 +9,11 @@ from autoscreen.normalize.digits import normalize_page_text
 
 _ARABIC_MARKS = re.compile("[\u0610-\u061a\u0640\u064b-\u065f\u0670]")  # diacritics and tatweel
 _TEST_NAMES = {
+    "pearson test of english": "pte",
     "international english language testing system": "ielts",
     "test of english as a foreign language": "toefl",
 }
+_UKVI = re.compile(r"\bukvi\b|uk visas and immigration")
 _ALEFS = str.maketrans("أإآٱ", "اااا")
 
 
@@ -42,8 +44,12 @@ def holds(a: str, b: str) -> bool:
     return size > 0 and any(long[i : i + size] == short for i in range(len(long) - size + 1))
 
 
+def names_ukvi(text: str) -> bool:
+    return bool(_UKVI.search(plain(text)))
+
+
 def english_test_name(text: str) -> str:
-    """The plain name of an English test, with the full names of IELTS and TOEFL shortened."""
+    """The plain name of an English test, with the full names of IELTS, TOEFL and PTE shortened."""
     text = plain(text)
     for full, short in _TEST_NAMES.items():
         text = text.replace(full, short)

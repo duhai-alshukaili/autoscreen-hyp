@@ -44,6 +44,10 @@ def tables(folder: Path) -> Path:
         "countries": {"countries": ref["countries"]},
         "field_sources": ref["sources"],
         "slot_types": ref["slot_types"],
+        "english_equivalents": {
+            "status": "NOT_SUPPLIED",
+            "names": {k: list(v) for k, v in ref["english_names"].items()},
+        },
         "degree_classes": {"en": sorted(ref["degree_classes"]), "ar": []},
     }
     for name, data in parts.items():
@@ -261,3 +265,46 @@ def test_input_without_the_route_folder_stops_clearly(args: Any, tmp_path: Path)
     base[base.index("--input") + 1] = str(tmp_path / "in" / "LECTURER_PREP")
     result = runner.invoke(app, [*base, "--out", str(tmp_path / "run")])
     assert result.exit_code == 1 and "route folder not found: LECTURER_PREP" in result.output
+
+
+def test_screen_adds_the_rules(args: Any, tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
+    server, base = args
+    base[0] = "screen"
+    out, again = tmp_path / "run", tmp_path / "again"
+    with caplog.at_level(logging.INFO):
+        result = runner.invoke(app, [*base, "--out", str(out)])
+    assert result.exit_code == 0, result.output
+    for private in (NAME, CIVIL, STUDENT, "2001"):
+        assert private not in result.output + caplog.text
+    assert "1  applicants NEEDS_REVIEW" in result.output
+    assert "Not supplied yet: gpa_scales.yaml" in result.output
+
+    calls = len(server.chats)
+    assert runner.invoke(app, [*base, "--out", str(again)]).exit_code == 0
+    assert len(server.chats) == calls and files(again) == files(out)
+
+    (one,) = table(out / "screening.csv")
+    assert (one["applicant"], one["classification"]) == ("900201", "NEEDS_REVIEW")
+    rules = {r["rule"]: r for r in table(out / "rules.csv")}
+    age = rules["LP-AGE"]
+    assert (age["status"], age["value"], age["printed"]) == ("PASS", "2001-03-14", "14/03/2001")
+    assert age["file"].endswith(ID_FILE) and age["page"] == "1"
+    assert rules["LP-MED"]["status"] == "NOT_ASSESSED"
+    saved = ApplicantCheck.model_validate_json((out / "applicants/900201.json").read_text("utf-8"))
+    assert saved.screening and saved.screening.classification == "NEEDS_REVIEW"
+    hashes = json.loads((out / "run.json").read_text("utf-8"))["config_hashes"]
+    assert "countries.yaml" in hashes["reference"]
+    assert "lecturer_prep_2025-08-31.yaml" in hashes["announcements"]
+
+
+def test_check_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(REPO_ROOT)
+    folder = tables(tmp_path / "tables")
+    result = runner.invoke(app, ["check-config", "--reference", str(folder)])
+    assert result.exit_code == 0, result.output
+    assert "LECTURER_PREP: 14 rules" in result.output and "valid" in result.output
+    assert "ACADEMIC_FACULTY: no criteria supplied yet" in result.output
+    assert "Not supplied yet: rankings/" in result.output
+    (folder / "countries.yaml").unlink()
+    broken = runner.invoke(app, ["check-config", "--reference", str(folder)])
+    assert broken.exit_code == 1 and "countries.yaml" in broken.output

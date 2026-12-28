@@ -449,21 +449,24 @@ class Identity(AutoScreenModel):
 class DegreeFacts(AutoScreenModel):
     level: DegreeLevel
     level_evidence: FieldValue | None = None
+    award_evidence: FieldValue | None = None  # the level on a page that proves the award
     title: FieldValue | None = None
     major: FieldValue | None = None
     field_code: str | None = None
     institution: FieldValue | None = None
     country: FieldValue | None = None
     award_date: FieldValue | None = None
+    classification: FieldValue | None = None
     gpa_raw: FieldValue | None = None
     gpa_scale: str | None = None
     gpa_4: float | None = None  # on another scale, only through an approved conversion table
     has_equivalency: bool | None = False  # None: a page may be one, but its type is unsure
+    equivalency_evidence: FieldValue | None = None  # the degree level on the decision itself
     supporting_docs: tuple[str, ...] = ()  # doc_ids
 
 
 class EnglishFacts(AutoScreenModel):
-    test: str
+    test: str | None  # None: the readings do not show which test it is
     overall: FieldValue | None = None
     sections: dict[str, FieldValue] = Field(default_factory=dict)
     test_date: FieldValue | None = None
@@ -522,6 +525,7 @@ class ApplicantCheck(AutoScreenModel):
     values: tuple[FieldValue, ...] = ()  # every value on every page
     facts: ApplicantFacts
     issues: tuple[Issue, ...] = ()  # of all stages so far
+    screening: Screening | None = None  # Stage 4; None when only Stages 0 to 3 were run
 
 
 # ---------------------------------------------------------------------------
@@ -544,6 +548,9 @@ class Screening(AutoScreenModel):
     summary_reason: str
     rule_results: tuple[RuleResult, ...] = ()
     blocking_issues: tuple[Issue, ...] = ()
+
+
+ApplicantCheck.model_rebuild()  # it names Screening, defined here
 
 
 # ---------------------------------------------------------------------------

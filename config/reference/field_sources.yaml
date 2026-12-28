@@ -1,0 +1,17 @@
+# Which kinds of page may supply each fact, best first (evidence column of criteria-catalogue.md).
+# A CV is the applicant's own claim, so it supplies employment only. Values on other pages stay
+# visible and can raise a conflict, but never become a fact.
+person:
+  civil_id_number: [NATIONAL_ID]
+  date_of_birth: [NATIONAL_ID, IELTS_TRF, TOEFL_REPORT]
+  nationality: [NATIONAL_ID]
+degree:
+  default: [DEGREE_CERTIFICATE, GRADUATION_LETTER, TRANSCRIPT, EQUIVALENCY]
+  gpa: [TRANSCRIPT, DEGREE_CERTIFICATE, GRADUATION_LETTER, EQUIVALENCY]
+  gpa_scale: [TRANSCRIPT, DEGREE_CERTIFICATE, GRADUATION_LETTER, EQUIVALENCY]
+english_test: [IELTS_TRF, TOEFL_REPORT]
+# Pages that prove a degree was awarded. A transcript alone does not.
+award: [DEGREE_CERTIFICATE, GRADUATION_LETTER, EQUIVALENCY]
+employment: [CV]
+# Pages on which the holder's name must be the applicant's (issue name_mismatch).
+name_checked: [NATIONAL_ID, DEGREE_CERTIFICATE, GRADUATION_LETTER, TRANSCRIPT, EQUIVALENCY, IELTS_TRF, TOEFL_REPORT]

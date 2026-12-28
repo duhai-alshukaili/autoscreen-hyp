@@ -29,17 +29,25 @@ from autoscreen.models import (
     Identity,
     Issue,
     PageType,
+    ReadValue,
     RegisterChecks,
     Severity,
 )
 from autoscreen.normalize.numbers import number
-from autoscreen.normalize.text import holds, plain, scripts, squash
+from autoscreen.normalize.text import holds, names_ukvi, plain, scripts, squash
 from autoscreen.reference import Reference
 from autoscreen.settings import Settings
 from autoscreen.verify.checks import CROSS_DOC, DATES
-from autoscreen.verify.compare import CONFIRMED_BY_MRZ, READING_FAILED, PageInput, printed_values
+from autoscreen.verify.compare import (
+    CONFIRMED_BY_MRZ,
+    LOW_RESOLUTION,
+    READING_FAILED,
+    PageInput,
+    printed_values,
+)
 
 SCALE_ASSUMED = "scale_assumed"
+NAME_OF_TEST = "english_test.name"
 HIGH = Confidence.HIGH
 
 # Facts that two documents must agree on. Titles and classes are worded differently on a
@@ -103,9 +111,16 @@ class FactBuilder:
         )
 
     def choose(
-        self, name: str, sources: Sequence[PageType], level: DegreeLevel | None = None
+        self,
+        name: str,
+        sources: Sequence[PageType],
+        level: DegreeLevel | None = None,
+        only: Callable[[FieldValue], bool] | None = None,
     ) -> FieldValue | None:
+        """``only`` keeps the values it accepts, when there are any."""
         found = self.usable(name, sources, level)
+        if only is not None:
+            found = [(r, v) for r, v in found if only(v)] or found
         if not found:
             return None
         rank, best = next(
@@ -197,7 +212,14 @@ class FactBuilder:
         evidence = fact("degree_level")
         if evidence is None:
             return None
-        mark = fact("gpa")
+        # A GPA printed out of 4 is used before a percentage, also when it is less certain: the
+        # university's own conversion must not be replaced by ours.
+        mark = self.choose(
+            "gpa",
+            sources.for_degree("gpa"),
+            level,
+            only=lambda v: v.value is not None and v.scale is None and self._scale(v, level) == "4",
+        )
         top = self._scale(mark, level)
         gpa_4 = None
         if mark and mark.confidence is HIGH and mark.value and mark.scale is None:
@@ -215,15 +237,25 @@ class FactBuilder:
         return DegreeFacts(
             level=level,
             level_evidence=evidence,
+            award_evidence=next(
+                (
+                    v
+                    for _, v in self.usable("degree_level", sources.award, level)
+                    if v.confidence is HIGH
+                ),
+                None,
+            ),
             title=fact("degree_title"),
             major=fact("major"),
             institution=fact("institution"),
             country=fact("institution_country"),
             award_date=fact("award_date"),
+            classification=fact("classification"),
             gpa_raw=mark,
             gpa_scale="%" if mark and mark.scale else top,
             gpa_4=gpa_4,
-            has_equivalency=self._equivalency(level),
+            has_equivalency=(decided := self._equivalency(level))[0],
+            equivalency_evidence=decided[1],
             supporting_docs=tuple(d.doc_id for d in self.documents if d.doc_id in docs),
         )
 
@@ -247,32 +279,40 @@ class FactBuilder:
             and float(mark.value or "nan") <= 4
         )
 
-    def _equivalency(self, level: DegreeLevel) -> bool | None:
+    def _equivalency(self, level: DegreeLevel) -> tuple[bool | None, FieldValue | None]:
+        """Whether a decision for this level was found, and the level printed on it."""
         found = [d for d in self.documents if d.doc_type is DocType.EQUIVALENCY]
-        if any(d.degree_level is level and TYPE_UNCONFIRMED not in d.flags for d in found):
-            return True
+        sure = {
+            d.doc_id for d in found if d.degree_level is level and TYPE_UNCONFIRMED not in d.flags
+        }
+        for v in self.values:
+            here = v.doc_id in sure and v.field == "degree_level" and v.degree_level is level
+            if here and v.confidence is HIGH:
+                return True, v
         unsure = any(d.degree_level in (None, level) for d in found)
         maybe = any(PageType.EQUIVALENCY in p.types for p in self.pages.values())
-        return None if unsure or (maybe and not found) else False
+        return (None if unsure or (maybe and not found) else False), None
 
     def _english(self) -> tuple[EnglishFacts, ...]:
+        kinds = (*self.ref.sources.english_test, PageType.OTHER_CERT)
         out = []
         for doc in self.documents:
-            kind = next(
-                (t for t in self.ref.sources.english_test if t.value == doc.doc_type.value), None
-            )
-            if kind is None or DUPLICATE in doc.flags:
+            if DUPLICATE in doc.flags:
+                continue
+            test, is_test = self._which_test(doc)
+            if not is_test:
                 continue
             own: dict[str, FieldValue] = {}
             for v in self.values:
-                if v.doc_id == doc.doc_id and self.pages[v.doc_id, v.page].may_be((kind,)):
+                if v.doc_id == doc.doc_id and self.pages[v.doc_id, v.page].may_be(kinds):
                     group, _, name = v.field.partition(".")
                     if group == "english_test":
                         own.setdefault(name, v)
             out.append(
                 EnglishFacts(
-                    test=doc.doc_type.value.split("_")[0],
-                    **{f: own.get(f) for f in ("overall", "test_date", "is_ukvi", "module")},
+                    test=test,
+                    **{f: own.get(f) for f in ("overall", "test_date", "module")},
+                    is_ukvi=_ukvi([own.get(f) for f in ("is_ukvi", "name", "module")]),
                     sections={
                         s: own[s]
                         for s in ("listening", "reading", "speaking", "writing")
@@ -282,6 +322,32 @@ class FactBuilder:
                 )
             )
         return tuple(out)
+
+    def _which_test(self, doc: Document) -> tuple[str | None, bool]:
+        """The test that both readings show, and whether the document may be a test at all.
+
+        The printed name counts, not the page type: readers call a PTE report a TOEFL report, and
+        its score would then be judged on the wrong scale. The type is used only by a reading that
+        gives no name.
+        """
+        tests = {t.value: t.value.split("_")[0] for t in self.ref.sources.english_test}
+        if doc.doc_type.value not in (*tests, DocType.OTHER_CERT.value, DocType.UNKNOWN.value):
+            return None, False
+        names = [v for v in self.values if v.doc_id == doc.doc_id and v.field == NAME_OF_TEST]
+        pages = [p for (doc_id, _), p in self.pages.items() if doc_id == doc.doc_id]
+        shown: list[set[str | None]] = []
+        for side in (0, 1):
+            read = [(v.first, v.second)[side] for v in names]
+            printed = [r.raw for r in read if r is not None and r.raw]
+            types = [t for p in pages if (t := p.types[side]) is not None]
+            by_type = {tests[t.value] for t in types if t.value in tests}
+            shown.append({self.ref.english_test(n) for n in printed} if printed else {*by_type})
+        first, second = shown
+        both = first == second and len(first) == 1
+        return (
+            next(iter(first)) if both else None,
+            doc.doc_type.value in tests or bool((first | second) - {None}),
+        )
 
     def _register(
         self, civil: FieldValue | None, english: Sequence[EnglishFacts]
@@ -330,6 +396,37 @@ class FactBuilder:
                         Severity.BLOCK,
                         f"{v.doc_id} page {v.page} is in a name that does not match the applicant.",
                     )
+
+
+def _ukvi(places: Sequence[FieldValue | None]) -> FieldValue | None:
+    """The wording "UKVI", wherever each reading put it: test name, UKVI field or module.
+
+    The readers put the same printed line in different fields, so the fields are taken together.
+    """
+    found: list[ReadValue | None] = [None, None]
+    used: list[FieldValue] = []
+    for v in places:
+        if v is None:
+            continue
+        for n, side in enumerate((v.first, v.second)):
+            if side is not None and names_ukvi(side.raw or "") and found[n] is None:
+                found[n] = side
+                used.append(v)
+    if not used:
+        return None
+    level = HIGH if all(found) else Confidence.MEDIUM
+    if any(LOW_RESOLUTION in v.flags or not all(c.passed for c in v.checks) for v in used):
+        level = Confidence.LOW
+    return used[0].model_copy(
+        update={
+            "field": "english_test.is_ukvi",
+            "value": "ukvi",
+            "first": found[0],
+            "second": found[1],
+            "confidence": level,
+            "checks": tuple(dict.fromkeys(c for v in used for c in v.checks)),
+        }
+    )
 
 
 def name_score(a: str, b: str) -> float:
