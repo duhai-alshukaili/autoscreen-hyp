@@ -36,6 +36,7 @@ from autoscreen.evaluate.score import score
 from autoscreen.evaluate.truth import TruthProblem, load_truth
 from autoscreen.ingest.loose import InputProblem
 from autoscreen.ingest.orient import OrientationToolError
+from autoscreen.ingest.register import RegisterError
 from autoscreen.llm.client import OllamaSetupError, ServerUnreachable
 from autoscreen.models import Route
 from autoscreen.pipeline import check_route
@@ -133,7 +134,7 @@ def _run_route(
         done = check_route(input, register, announcement, ref, cfg, prompts, today, tables)
     except ServerUnreachable as error:
         _stop(f"{error}. Finished pages are kept; run the same command again to continue.")
-    except (FileNotFoundError, OllamaSetupError, OrientationToolError) as error:
+    except (FileNotFoundError, OllamaSetupError, OrientationToolError, RegisterError) as error:
         _stop(str(error))
     info = {
         "announcement_id": announcement.announcement_id,

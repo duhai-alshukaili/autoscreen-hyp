@@ -237,6 +237,7 @@ The key line is `WRONG AT HIGH CONFIDENCE`: values that the tool trusted but tha
 | `The run folder already exists` | Give a new folder in `--out` |
 | `route folder not found` | `--input` must be the folder that **contains** `LECTURER_PREP` or `INTERNAL_REPLACEMENT` |
 | `register is missing column(s)` | Correct the headings in `applicants.xlsx` (section 3) |
+| `the register cannot be opened …` | Save the register as an `.xlsx` file, and close it in Excel |
 | `Not supplied yet: …` | Not an error. A reference table is missing, so the named criterion gives `UNKNOWN` |
 
 ## 8. Protect applicant data

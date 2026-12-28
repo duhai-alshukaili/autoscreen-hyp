@@ -280,6 +280,26 @@ def test_input_without_the_route_folder_stops_clearly(args: Any, tmp_path: Path)
     assert result.exit_code == 1 and "route folder not found: LECTURER_PREP" in result.output
 
 
+@pytest.mark.parametrize("kind", ["column", "not_excel"])
+def test_an_unusable_register_stops_clearly(args: Any, tmp_path: Path, kind: str) -> None:
+    bad = tmp_path / "bad.xlsx"
+    if kind == "column":
+        book = Workbook()
+        sheet = book.active
+        assert sheet is not None
+        sheet.append(["Sno", "Candidate Name"])
+        book.save(bad)
+    else:
+        bad.write_text("not a workbook", encoding="utf-8")
+    _, base = args
+    base[0], base[base.index("--register") + 1] = "screen", str(bad)
+    result = runner.invoke(app, [*base, "--out", str(tmp_path / "run")])
+    assert result.exit_code == 1 and isinstance(result.exception, SystemExit)
+    expected = "missing column(s): ID" if kind == "column" else "cannot be opened"
+    assert expected in result.output
+    assert not (tmp_path / "run").exists()
+
+
 def test_screen_adds_the_rules(args: Any, tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
     server, base = args
     base[0] = "screen"

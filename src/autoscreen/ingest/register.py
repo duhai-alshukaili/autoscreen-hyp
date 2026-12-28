@@ -7,8 +7,10 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
+from zipfile import BadZipFile
 
 import openpyxl
+from openpyxl.utils.exceptions import InvalidFileException
 from rapidfuzz import fuzz
 
 from autoscreen.ingest.names import name_key
@@ -45,7 +47,10 @@ def _text(value: object) -> str | None:
 
 def read_register(path: Path) -> tuple[RegisterRow, ...]:
     """Read ``applicants.xlsx`` (first sheet, header in row 1) into rows sorted by Sno."""
-    wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    try:
+        wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    except (InvalidFileException, BadZipFile, KeyError, OSError) as error:
+        raise RegisterError("the register cannot be opened as an .xlsx workbook") from error
     try:
         ws = wb.worksheets[0]
         rows = ws.iter_rows(values_only=True)
