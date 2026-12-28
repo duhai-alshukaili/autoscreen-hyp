@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
@@ -40,6 +40,8 @@ class CheckRun:
     issues: tuple[Issue, ...]  # about the run, not one applicant
     counts: dict[str, int]
     calls: dict[str, int]  # differs between a cold and a warm run, so it is not written to files
+    images: dict[tuple[str, int], Path] = field(default_factory=dict)  # upright, by file and page
+    texts: dict[tuple[str, int], str] = field(default_factory=dict)  # transcriptions, Arabic pages
 
 
 def check_route(
@@ -105,7 +107,9 @@ def check_route(
             checked = checked.model_copy(update={"screening": verdict})
         done.append(checked)
 
-    return CheckRun(tuple(done), stage0.issues, _counts(done, len(failures)), calls)
+    images = {(p.file_id, p.page): cache / p.png_paths.reader for p in pages}
+    counts = _counts(done, len(failures))
+    return CheckRun(tuple(done), stage0.issues, counts, calls, images, texts)
 
 
 def _of(pages: dict[str, tuple[PageImage, ...]], file_id: str) -> tuple[PageImage, ...]:

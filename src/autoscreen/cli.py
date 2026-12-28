@@ -43,7 +43,9 @@ from autoscreen.read.common import ReadingPrompts
 from autoscreen.read.run import read_files
 from autoscreen.read.table import load_rows, write_rows
 from autoscreen.reference import DEFAULT_REFERENCE_DIR, load_reference
+from autoscreen.report.html import write_pages
 from autoscreen.report.run_folder import write_run
+from autoscreen.report.workbook import WORKBOOK, write_workbook
 from autoscreen.rules.import_ranking import read_workbook, write_editions
 from autoscreen.rules.tables import WHY, RuleTables, load_tables, missing_tables, proposed_tables
 from autoscreen.settings import DEFAULT_SETTINGS_PATH, Settings, load_settings
@@ -143,6 +145,9 @@ def _run_route(
     }
     rules = announcement.rules if with_rules else ()
     write_run(folder, done.applicants, done.issues, info, ref, rules)
+    if with_rules:
+        write_workbook(folder / WORKBOOK, done.applicants, done.issues, info, ref, rules)
+        write_pages(folder / "applicants", done, announcement, today, ref)
     for name, count in {**done.counts, **done.calls}.items():
         typer.echo(f"{count:>6}  {name}")
     if tables is not None:

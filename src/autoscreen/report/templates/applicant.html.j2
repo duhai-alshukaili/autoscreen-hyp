@@ -1,0 +1,178 @@
+{% macro badge(text) %}<span class="badge {{ text|lower }}">{{ text|replace("_", " ") }}</span>{% endmacro %}
+{% macro reading(title, side) %}
+<div><dt>{{ title }}</dt><dd>{% if side.raw %}<bdi>{{ side.raw }}</bdi>{% if side.label %} <small>printed label: <bdi>{{ side.label }}</bdi></small>{% endif %}{% else %}<span class="none">nothing read</span>{% endif %}</dd></div>
+{% endmacro %}
+{% macro picture(page) %}
+<div class="scan">
+{% if page.image %}
+<label title="Click to enlarge"><input type="checkbox" aria-label="Enlarge this page"><img src="{{ page.image }}" alt="{{ page.title }}"></label>
+{% else %}
+<p class="none">The page image is no longer in the cache.</p>
+{% endif %}
+</div>
+{% endmacro %}
+{% macro readings_table(values) %}
+<table class="small"><thead><tr><th>Field</th><th>First reading</th><th>Second reading</th><th>Confidence</th><th>Failed checks</th></tr></thead><tbody>
+{% for v in values %}
+<tr><td>{{ v.name }}</td><td><bdi>{{ v.first.raw or "" }}</bdi></td><td><bdi>{{ v.second.raw or "" }}</bdi></td><td>{{ badge(v.confidence) }}</td><td>{{ v.failed|join(", ") }}</td></tr>
+{% endfor %}
+</tbody></table>
+{% endmacro %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ applicant.applicant_id }} – {{ name }}</title>
+<style>
+:root { color-scheme: light; --ink:#1c2730; --soft:#5a6772; --line:#d6dbe0; --paper:#fff; --ground:#f3f5f6; --accent:#1f3a4d;
+  --good:#1d6b3a; --good-bg:#d7ebdd; --bad:#96281b; --bad-bg:#f4d2cd; --ask:#7a5300; --ask-bg:#fbe8b8; }
+* { box-sizing:border-box }
+body { margin:0; background:var(--ground); color:var(--ink); font:15px/1.5 "Segoe UI",system-ui,-apple-system,"Noto Sans","Noto Sans Arabic",sans-serif }
+main, header > div { max-width:1240px; margin:0 auto; padding:0 24px }
+header { background:var(--paper); border-bottom:1px solid var(--line); padding:24px 0 }
+h1 { font-size:26px; line-height:1.2; margin:0 0 4px } h2 { font-size:19px; margin:36px 0 12px } h3 { font-size:15px; margin:0 0 10px; overflow-wrap:anywhere }
+.meta { color:var(--soft); margin:0 0 16px } .verdict { font-size:16px; max-width:85ch; margin:0 } .verdict .badge { font-size:14px; margin-right:8px }
+.badge { display:inline-block; padding:1px 8px; border-radius:4px; font-size:12px; font-weight:600; white-space:nowrap; background:#e8eaed; color:#3d4852 }
+.pass,.eligible,.high,.present { background:var(--good-bg); color:var(--good) } .fail,.ineligible,.conflict,.missing,.block { background:var(--bad-bg); color:var(--bad) }
+.unknown,.needs_review,.low,.medium,.present_low_confidence,.warn { background:var(--ask-bg); color:var(--ask) }
+table { width:100%; border-collapse:collapse; background:var(--paper) } th,td { text-align:left; vertical-align:top; padding:9px 12px; border-bottom:1px solid var(--line); overflow-wrap:anywhere }
+th { font-size:12px; color:var(--soft); font-weight:600 } .wide { overflow-x:auto; border:1px solid var(--line); border-radius:6px; background:var(--paper) } .wide table { min-width:720px }
+.small { font-size:13px } .small th,.small td { padding:5px 8px }
+.id { display:block; color:var(--soft); font-size:12px } a { color:#0b5394 } .cites { margin:0; padding:0; list-style:none; font-size:13px } .cites li + li { margin-top:4px }
+.page { background:var(--paper); border:1px solid var(--line); border-radius:6px; padding:16px; margin-bottom:20px; scroll-margin-top:12px } .page:target { outline:3px solid var(--accent) }
+.split { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:20px; align-items:start }
+.scan label { cursor:zoom-in; display:block } .scan input { position:absolute; opacity:0 } .scan img { width:100%; border:1px solid var(--line); display:block } .scan input:focus-visible + img { outline:3px solid var(--accent) }
+.split:has(.scan input:checked) { grid-template-columns:minmax(0,1fr) } .scan:has(input:checked) { overflow:auto } .scan:has(input:checked) img { width:auto; max-width:none } .scan:has(input:checked) label { cursor:zoom-out }
+.value { border-top:1px solid var(--line); padding:12px 0 } .value:first-child { border:0; padding-top:0 } .value strong { font-size:17px } .value .top { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline }
+dl { margin:8px 0 0 } dl div { display:grid; grid-template-columns:130px minmax(0,1fr); gap:8px } dt { color:var(--soft); font-size:13px } dd { margin:0; overflow-wrap:anywhere } small,.none { color:var(--soft) } .none { font-style:italic }
+details { margin-top:12px } summary { cursor:pointer; color:#0b5394 } .text { white-space:pre-wrap; background:var(--ground); padding:12px; font-size:14px } mark { background:#ffe28a }
+footer { color:var(--soft); border-top:1px solid var(--line); margin:40px 0 32px; padding-top:16px; font-size:13px }
+@media (max-width:820px) { .split { grid-template-columns:minmax(0,1fr) } main, header > div { padding:0 16px } }
+@media print { body { background:#fff } .page { break-inside:avoid } .scan img { max-height:22cm; width:auto; max-width:100% } }
+</style>
+</head>
+<body>
+<header><div>
+<h1><bdi>{{ name }}</bdi></h1>
+<p class="meta">Application {{ applicant.applicant_id }} · {{ applicant.route.value|replace("_", " ")|title }} · {{ job_type }}{% if specialization %} · {{ specialization }}{% endif %}</p>
+<p class="verdict">{{ badge(verdict) }}{{ summary }}</p>
+</div></header>
+<main>
+<section>
+<h2>Criteria</h2>
+<div class="wide"><table>
+<thead><tr><th>Result</th><th style="width:26%">Criterion</th><th style="width:38%">Reason</th><th>Evidence</th></tr></thead>
+<tbody>
+{% for r in rules %}
+<tr>
+<td>{{ badge(r.result.status.value) }}{% if r.rule.severity.value == "advisory" %}<span class="id">advisory</span>{% endif %}</td>
+<td title="{{ r.rule.criterion_text }}">{{ r.rule.title }}<span class="id">{{ r.rule.id }}</span></td>
+<td>{{ r.result.reason }}</td>
+<td><ul class="cites">
+{% for c in r.cites %}
+<li>{% for title, value in c.found %}{{ title }}: <bdi>{{ value }}</bdi><br>{% endfor %}<a href="#{{ c.anchor }}"><bdi dir="ltr">{{ c.where }}</bdi></a></li>
+{% else %}
+<li class="none">none found</li>
+{% endfor %}
+</ul></td>
+</tr>
+{% endfor %}
+</tbody></table></div>
+<p class="meta">PASS and FAIL rest only on values that both readings agree on and no check doubts. UNKNOWN means a person must look.</p>
+</section>
+
+{% if conflicts %}
+<section>
+<h2>Documents that disagree</h2>
+{% for c in conflicts %}
+<div class="page"><h3>{{ c.name }}</h3><ul class="cites">
+{% for x in c.cites %}<li>{% for title, value in x.found %}<bdi>{{ value }}</bdi> {% endfor %}– <a href="#{{ x.anchor }}"><bdi dir="ltr">{{ x.where }}</bdi></a></li>{% endfor %}
+</ul></div>
+{% endfor %}
+</section>
+{% endif %}
+
+<section>
+<h2>Evidence</h2>
+{% for p in evidence %}
+<article class="page" id="{{ p.anchor }}">
+<h3><bdi dir="ltr">{{ p.title }}</bdi></h3>
+<div class="split">
+{{ picture(p) }}
+<div>
+{% for v in p.cited %}
+<div class="value">
+<div class="top"><span>{{ v.name }}</span> <strong><bdi>{{ v.value or "not settled" }}</bdi></strong> {{ badge(v.confidence) }}</div>
+<dl>
+{{ reading("First reading", v.first) }}
+{{ reading("Second reading", v.second) }}
+{% if v.third %}<div><dt>Third reading</dt><dd><bdi>{{ v.third }}</bdi> <small>from the image; it differs</small></dd></div>{% endif %}
+{% if v.failed %}<div><dt>Failed checks</dt><dd>{{ v.failed|join(", ") }}</dd></div>{% endif %}
+{% if v.passed %}<div><dt>Passed checks</dt><dd>{{ v.passed|join(", ") }}</dd></div>{% endif %}
+{% if v.flags %}<div><dt>Notes</dt><dd>{{ v.flags|join(", ")|replace("_", " ") }}</dd></div>{% endif %}
+<div><dt>Used by</dt><dd>{{ v.rules|unique|join(", ") }}</dd></div>
+</dl>
+</div>
+{% endfor %}
+{% if p.others %}<details><summary>Everything else read on this page</summary>{{ readings_table(p.others) }}</details>{% endif %}
+{% if p.text %}<details open><summary>Transcription the first reading used</summary><div class="text" dir="auto">{{ p.text }}</div></details>{% endif %}
+</div>
+</div>
+</article>
+{% else %}
+<p class="none">No page was used as evidence.</p>
+{% endfor %}
+</section>
+
+{% if other_pages %}
+<section>
+<h2>Pages that no criterion uses</h2>
+{% for p in other_pages %}
+<article class="page" id="{{ p.anchor }}">
+<details><summary><bdi dir="ltr">{{ p.title }}</bdi> ({{ p.types|unique|join(" / ")|replace("_", " ")|lower }})</summary>
+<div class="split">
+{{ picture(p) }}
+<div>{% if p.others %}{{ readings_table(p.others) }}{% else %}<p class="none">No values were read on this page.</p>{% endif %}</div>
+</div></details>
+</article>
+{% endfor %}
+</section>
+{% endif %}
+
+<section>
+<h2>Documents</h2>
+<div class="wide"><table>
+<thead><tr><th>Required</th><th>Status</th></tr></thead><tbody>
+{% for item, status in required %}<tr><td>{{ item }}</td><td>{{ badge(status) }}</td></tr>{% endfor %}
+</tbody></table></div>
+<br>
+<div class="wide"><table>
+<thead><tr><th style="width:34%">File</th><th>Pages</th><th>Detected type</th><th>Upload slot</th><th>Flags</th></tr></thead><tbody>
+{% for file, d in documents %}
+<tr><td><bdi>{{ file }}</bdi></td><td>{{ d.pages|join(", ") }}</td><td>{{ d.doc_type.value|replace("_", " ")|lower }}</td><td>{{ d.slot_label or "none" }}</td><td>{{ d.flags|join(", ")|replace("_", " ") }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+</section>
+
+{% if issues %}
+<section>
+<h2>Issues</h2>
+<details{% if blocking %} open{% endif %}><summary>{{ issues|length }} noted while reading and checking</summary>
+<div class="wide"><table class="small"><thead><tr><th>Severity</th><th>Code</th><th style="width:65%">Description</th></tr></thead><tbody>
+{% for i, message in issues %}<tr><td>{{ badge(i.severity.value) }}</td><td>{{ i.code }}</td><td><bdi>{{ message }}</bdi></td></tr>{% endfor %}
+</tbody></table></div></details>
+</section>
+{% endif %}
+
+<section>
+<h2>Not assessed by AutoScreen</h2>
+<p>The committee must check these itself.</p>
+<ul>{% for r in not_assessed %}<li>{{ r.title }} <small>{{ r.id }}</small></li>{% endfor %}</ul>
+</section>
+
+<footer>{{ announcement.announcement_id }}, rule file version {{ announcement.version }}. Dates checked as of {{ today }}.<br>
+<strong>This is decision support. The recruitment committee makes every decision.</strong></footer>
+</main>
+</body>
+</html>

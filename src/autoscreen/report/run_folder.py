@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import json
 import re
+from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 
@@ -47,12 +48,7 @@ def write_run(
 ) -> None:
     """``folder`` must not exist: an earlier run is never overwritten."""
     (folder / "applicants").mkdir(parents=True)
-    taken: set[str] = set()
-    for check in applicants:
-        name = re.sub(r"[^\w-]+", "_", check.applicant.applicant_id)
-        while name in taken:  # two folders may share one application number
-            name += "_2"
-        taken.add(name)
+    for name, check in zip(stems(applicants), applicants, strict=True):
         path = folder / "applicants" / f"{name}.json"
         path.write_text(check.to_json() + "\n", encoding="utf-8")
     _table(folder / FIELDS_CSV, FIELD_COLUMNS, (r for a in applicants for r in field_rows(a, ref)))
@@ -81,6 +77,30 @@ def write_run(
     (folder / "run.json").write_text(text + "\n", encoding="utf-8")
 
 
+def stems(applicants: Sequence[ApplicantCheck]) -> list[str]:
+    """File names in applicants/, in the same order. Two folders may share one number."""
+    out: list[str] = []
+    for check in applicants:
+        name = re.sub(r"[^\w-]+", "_", check.applicant.applicant_id)
+        while name in out:
+            name += "_2"
+        out.append(name)
+    return out
+
+
+def file_names(check: ApplicantCheck) -> dict[str, str]:
+    """The names the applicant gave. Files that share one also show the upload slot."""
+    files = check.applicant.files
+    count = Counter(f.original_name for f in files)
+    out: dict[str, str] = {}
+    for f in files:
+        name = f.original_name
+        if count[name] > 1:
+            name = f"{name} ({(f.slot_label or 'no slot').strip('_').replace('_', ' ')})"
+        out[f.file_id] = name if name not in out.values() else f"{name} [{f.file_id}]"
+    return out
+
+
 def _table(path: Path, header: Sequence[str], rows: Iterable[Sequence[object]]) -> None:
     with path.open("w", newline="", encoding="utf-8-sig") as handle:
         writer = csv.writer(handle)
@@ -88,11 +108,16 @@ def _table(path: Path, header: Sequence[str], rows: Iterable[Sequence[object]]) 
         writer.writerows(rows)
 
 
+def candidate(check: ApplicantCheck) -> str:
+    row = check.applicant.register_row
+    return row.candidate_name if row else check.applicant.folder_name
+
+
 def _verdict(check: ApplicantCheck) -> Sequence[object]:
     row, done = check.applicant.register_row, check.screening
     return (
         *(row.sno if row else "", check.applicant.applicant_id),
-        row.candidate_name if row else check.applicant.folder_name,
+        candidate(check),
         row.job_type.value if row and row.job_type else "",
         *((done.classification.value, done.summary_reason) if done else ("", "")),
     )

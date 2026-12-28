@@ -188,6 +188,19 @@ def test_inventory_then_evaluate(
     }
 
 
+def test_screen_writes_the_reports_and_repeats_them(args: Any, tmp_path: Path) -> None:
+    server, base = args
+    for name in ("run", "again"):
+        result = runner.invoke(app, ["screen", *base[1:], "--out", str(tmp_path / name)])
+        assert result.exit_code == 0, result.output
+        assert NAME not in result.output
+    made = files(tmp_path / "run")
+    assert {"screening_summary.xlsx", "applicants/900201.html"} <= set(made)
+    page = made["applicants/900201.html"].decode("utf-8")
+    assert "Documents that disagree" not in page and page.count("data:image/jpeg") == 2
+    assert files(tmp_path / "again") == made
+
+
 def test_an_earlier_run_is_kept(args: Any, tmp_path: Path) -> None:
     server, base = args
     (tmp_path / "run").mkdir()

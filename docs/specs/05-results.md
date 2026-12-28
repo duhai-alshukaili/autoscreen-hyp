@@ -32,10 +32,12 @@ This command stops after Stage 3 and writes these files. All of them hold applic
 
 ### Run folder of `autoscreen screen`
 
-The same files, with the screening result inside each applicant's JSON, plus the two below. The workbook, HTML reports and full manifest come in Phase 6.
+The same files, with the screening result inside each applicant's JSON, plus those below. A rerun with a warm cache gives identical files, the workbook included. Not built yet: `manifest.json`, `import-review`, and scoring of rules and applicants.
 
 | File | Contents |
 |---|---|
+| `screening_summary.xlsx` | The workbook for the committee, described below |
+| `applicants/<application number>.html` | The page for one applicant, described below |
 | `screening.csv` | One row per applicant: classification and summary reason |
 | `rules.csv` | One row per rule and value it rests on: status, reason, confidence, value, printed text, file and page |
 
@@ -57,7 +59,7 @@ The full record: register row, document inventory, every `Document` with type, c
 
 | Sheet | Contents |
 |---|---|
-| `Summary` | One row per applicant: Sno, application number, name, route, job type, specialization, classification, summary reason, one column per rule ID showing `PASS`, `FAIL`, `UNKNOWN` or `NOT_ASSESSED`, count of issues. Then three empty columns for the committee: `Committee decision`, `Reviewer`, `Reason`. Color coding by status, with a legend. Freeze header row and name column. |
+| `Summary` | One row per applicant, with a link to the HTML page: Sno, application number, name, route, job type, specialization, classification, summary reason, one column per rule ID showing `PASS`, `FAIL`, `UNKNOWN` or `NOT_ASSESSED`, count of issues. Then three empty columns for the committee: `Committee decision`, `Reviewer`, `Reason`. The criteria that were checked come first. Color coding by status; the legend is on `Run info`. Freeze header row and name column. |
 | `Rule details` | One row per applicant per rule: status, reason, the value used, source file, page, raw text, confidence. |
 | `Documents` | One row per document: applicant, file name, slot label, detected type, confidence, flags (misfiled, duplicate, multi-document, low quality). |
 | `Issues` | One row per issue: applicant, stage, code, description, severity. |
@@ -74,6 +76,8 @@ A single self-contained file (inline CSS, no external links) with:
 4. Document inventory with flags.
 5. Criteria not assessed.
 6. Footer: run id, announcement version, and the statement that this is decision support and the committee decides.
+
+Pages that no criterion uses are listed as well, closed, so that the reviewer can look for what the readers missed. Files that share a name also show their upload slot. Text from a document is escaped in the HTML and never becomes a formula in the workbook.
 
 Embed page images as base64. Because these files contain personal data, they stay inside `runs/` and are never committed.
 

@@ -52,6 +52,10 @@ def perfect(page: dict[str, Any]) -> dict[str, Any]:
 
 
 def screened(label: dict[str, Any], cfg: Settings, tables: RuleTables) -> Any:
+    return checked_and_screened(label, cfg, tables).screening
+
+
+def checked_and_screened(label: dict[str, Any], cfg: Settings, tables: RuleTables) -> Any:
     folder = APPLICANTS / label["route"] / label["folder"]
     slots = cfg.ingest.slot_labels
     made = [
@@ -89,7 +93,7 @@ def screened(label: dict[str, Any], cfg: Settings, tables: RuleTables) -> Any:
     checked = check_applicant(
         applicant, canonical, announcement.required_documents, REFERENCE, cfg, date(2026, 12, 28)
     )
-    return screen(checked, announcement, tables)
+    return checked.model_copy(update={"screening": screen(checked, announcement, tables)})
 
 
 def statuses(got: Any) -> dict[str, str]:
