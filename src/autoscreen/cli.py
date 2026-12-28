@@ -7,22 +7,34 @@ never personal data.
 from __future__ import annotations
 
 import logging
+from datetime import date, datetime
 from pathlib import Path
 from typing import Annotated, NoReturn
 
 import typer
 from pydantic import ValidationError
 
+from autoscreen.announcement import load_announcement
 from autoscreen.evaluate.report import summary, write_cells
+from autoscreen.evaluate.run_score import (
+    DETAILS,
+    load_fields,
+    run_summary,
+    score_run,
+    write_run_cells,
+)
 from autoscreen.evaluate.score import score
 from autoscreen.evaluate.truth import TruthProblem, load_truth
 from autoscreen.ingest.loose import InputProblem
 from autoscreen.ingest.orient import OrientationToolError
 from autoscreen.llm.client import OllamaSetupError, ServerUnreachable
 from autoscreen.models import Route
+from autoscreen.pipeline import check_route
 from autoscreen.read.common import ReadingPrompts
 from autoscreen.read.run import read_files
 from autoscreen.read.table import load_rows, write_rows
+from autoscreen.reference import DEFAULT_REFERENCE_DIR, load_reference
+from autoscreen.report.run_folder import write_run
 from autoscreen.settings import DEFAULT_SETTINGS_PATH, Settings, load_settings
 
 app = typer.Typer(
@@ -50,6 +62,11 @@ def _not_implemented(phase: int) -> NoReturn:
     raise typer.Exit(code=NOT_IMPLEMENTED_EXIT)
 
 
+def _log_progress() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+
+
 def _stop(message: str) -> NoReturn:
     typer.echo(message, err=True)
     raise typer.Exit(code=1)
@@ -61,10 +78,44 @@ def inventory(
     input: InputOpt,
     register: RegisterOpt,
     out: OutOpt = None,
+    as_of: Annotated[
+        datetime | None,
+        typer.Option("--as-of", formats=["%Y-%m-%d"], help="Date for the date checks (today)."),
+    ] = None,
+    reference: Annotated[
+        Path, typer.Option("--reference", help="Folder with the reference tables.")
+    ] = DEFAULT_REFERENCE_DIR,
     settings: SettingsOpt = DEFAULT_SETTINGS_PATH,
 ) -> None:
-    """Stages 0 to 3, without rules: documents, types, duplicates, misfiles, missing items."""
-    _not_implemented(4)
+    """Stages 0 to 3, without rules: checked values, documents, duplicates, missing items."""
+    today = as_of.date() if as_of else date.today()
+    folder = out or Path("runs") / f"{datetime.now():%Y%m%d-%H%M%S}_{route.value}"
+    if folder.exists():
+        _stop("The run folder already exists. An earlier run is never overwritten.")
+    if not input.is_dir() or not register.is_file():
+        _stop("The --input folder or the --register file does not exist.")
+    try:
+        cfg, announcement = load_settings(settings), load_announcement(route)
+        ref = load_reference(reference)
+    except (OSError, ValueError) as error:
+        _stop(f"The configuration cannot be used: {error}")
+    _log_progress()
+    try:
+        done = check_route(input, register, announcement, ref, cfg, ReadingPrompts.load(), today)
+    except ServerUnreachable as error:
+        _stop(f"{error}. Finished pages are kept; run the same command again to continue.")
+    except (FileNotFoundError, OllamaSetupError, OrientationToolError) as error:
+        _stop(str(error))
+    info = {
+        "announcement_id": announcement.announcement_id,
+        "as_of": today.isoformat(),
+        "counts": done.counts,
+        "route": route.value,
+    }
+    write_run(folder, done.applicants, done.issues, info, ref)
+    for name, count in {**done.counts, **done.calls}.items():
+        typer.echo(f"{count:>6}  {name}")
+    typer.echo("Run folder written. Its files hold applicant data.")
 
 
 @app.command()
@@ -95,8 +146,7 @@ def read(
             cfg = Settings.model_validate(data)
         except ValidationError as error:
             _stop(f"--arabic-field-reader: {error.errors()[0]['msg']}")
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
-    logging.getLogger("httpx").setLevel(logging.WARNING)
+    _log_progress()
     try:
         run = read_files(input, cfg, Path(cfg.paths.cache), ReadingPrompts.load(), only_arabic)
     except ServerUnreachable as error:
@@ -139,7 +189,14 @@ def evaluate(
 ) -> None:
     """Score a run or a readings file against reference values. Shows counts only."""
     if run.is_dir():
-        _not_implemented(6)
+        try:
+            cells = score_run(load_fields(run), load_truth(truth))
+        except (TruthProblem, ValueError, OSError) as error:
+            _stop(f"Cannot score: {error}")
+        typer.echo(run_summary(cells))
+        write_run_cells(run / DETAILS, cells)
+        typer.echo(f"\nValues and places are in {DETAILS} in the run folder: applicant data.")
+        return
     try:
         result = score(load_rows(run), load_truth(truth))
     except (TruthProblem, ValueError, OSError) as error:

@@ -18,9 +18,11 @@ Pydantic v2 models shared across stages, in `src/autoscreen/models.py`. Field li
 | `Document` | doc_id, file_id, pages, doc_type, degree_level, slot_label, flags | Stage 3 |
 | `Inventory` | applicant_id, required (type to status), extras, unknowns, issues | Stage 3 |
 | `FieldValue` | field, degree_level, value, scale, doc_id, page, first (raw, label), second (raw, label), third (raw), checks (id, passed), confidence, flags, notes | Stage 3 |
-| `DegreeFacts` | level, title, major, field_code, institution, country, award_date, gpa_raw, gpa_scale, gpa_4, has_equivalency, supporting_docs | Stage 3 |
+| `DegreeFacts` | level, level_evidence, title, major, field_code, institution, country, award_date, gpa_raw, gpa_scale, gpa_4, has_equivalency, supporting_docs | Stage 3 |
 | `EnglishFacts` | test, overall, sections, test_date, is_ukvi, module, doc_id | Stage 3 |
 | `ApplicantFacts` | identity (names, civil_id, dob, nationality), degrees, english, employment, register_checks, conflicts | Stage 3 |
+| `PageCheck` | file_id, doc_id, page, route, first_type, second_type, flags | Stage 3 |
+| `ApplicantCheck` | applicant, documents, inventory, pages, values (every value on every page), facts, issues | Stage 3 |
 | `RuleResult` | rule_id, status, reason, evidence refs, params_used, confidence | Stage 4 |
 | `Screening` | applicant_id, classification, summary_reason, rule_results, blocking_issues | Stage 4 |
 | `Issue` | applicant_id (empty for the whole run), stage (0 to 5), code, message, severity (info, warn, block) | All |
@@ -36,4 +38,6 @@ All models are immutable (`frozen=True`), reject unknown fields, and serialize w
 - **A failed read is not an empty page.** A `PageReading` with outcome `read_failed` cannot hold values, and one with outcome `ok` must hold them.
 - **Null must be stated.** Every key in `PageValues` and its parts is required. A value is always an object, and its `raw` is null when the page does not show it. If a model leaves a key out, validation fails and the client treats it as "schema ignored". It is not read as "the page does not show this".
 - **Printed values are text.** `raw` is a string or null, never a number, including for GPAs and bands. `is_ukvi` holds the printed UKVI wording. `degree_level` and `doc_type` are categories with no `raw` or `label`, and `mrz_lines` is a list of strings.
+- **A checked value is text or empty.** `FieldValue.value` is a string: a date is `YYYY-MM-DD`, or a year alone. It is empty when the readings differ or a check rejected them; both readings stay in `first` and `second`.
+- **Unsure is not "no".** `has_equivalency` is empty when a page may be an equivalency decision but its type is unsure.
 - **Confidence is a level, never a number.** `RuleResult.confidence` is empty when no value was available or the rule is not assessed.

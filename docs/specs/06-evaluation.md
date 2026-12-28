@@ -32,6 +32,19 @@ Layouts were then compared on 20 made-up pages, and the best one checked on 36 o
 
 Most of the remaining wrong values are other numbers that `gemma4:e2b` gives as the civil number. The checks of Stage 3 are meant to catch these. Version 2 has not been run on real pages; this happens once Stage 3 exists, so that wrong values at `HIGH` can be counted.
 
+## Cross-check on made-up pages
+
+`autoscreen inventory` on the eight made-up applicants (56 pages), prompts version 2, deciding fields:
+
+| Confidence | Right | Partial | Wrong |
+|---|---|---|---|
+| **`HIGH`** | 214 | 33 | **0** |
+| `MEDIUM` | 5 | 0 | 6 |
+| `LOW` | 3 | 0 | 44 |
+| `CONFLICT` | 11 | 3 | 3 |
+
+The checks were designed around these pages, so this shows that they work as intended, not how accurate they are on real documents.
+
 ## Commands
 
 **`autoscreen read --input <folder or files> --out readings.csv`** runs Stages 0 to 2 only. It writes one row per file, page, role and field: `file, page, role, route, field, degree_index, raw, label, flags`. The options `--arabic-field-reader <model>` and `--only-arabic` support the checkpoint in SETUP.md. Console output shows counts only.
@@ -41,7 +54,16 @@ Most of the remaining wrong values are other numbers that `gemma4:e2b` gives as 
 - `degree_index` counts from 1 in the reader's order. Fields of the English test, equivalency and employment are written as `english_test.overall`, and so on.
 - Copies of the same file each get their rows, with the flag `duplicate`. They cost no model calls.
 
-**`autoscreen evaluate --run <folder> --truth <csv> [<csv> ...]`** scores a full run, or a readings file.
+**`autoscreen evaluate --run <folder> --truth <csv>`** scores a run folder, or a readings file. `--truth` may be repeated.
+
+For a run folder it prints counts only, and writes the values and places to `scored.csv` in that folder:
+
+- Wrong at `HIGH`, how many of them are on Arabic pages, and how many became a fact.
+- Right, partial, invented and misread at each confidence level, for deciding fields, for those on Arabic pages, and for the other fields.
+- How often each check failed on a right value and on a wrong one.
+- Where there is no single value (`CONFLICT`, or rejected by a check), the better of the two readings is counted. This shows whether a right value was held back.
+
+Rule verdicts, the share sent to review, and `third_reading_differs` on wrong values follow in Phase 6.
 
 For a readings file it prints counts only, and writes the values and places to `<readings>_scored.csv` beside it. Each field is one of:
 

@@ -46,5 +46,12 @@ ingest:
 linking:
   name_match_min: 90                     # rapidfuzz token-set ratio, folder name against register
 
+checks:
+  min_age: 16                            # a birth date giving another age is rejected (CHK-RANGE)
+  max_age: 80
+  # If true, a GPA of 4.00 or less without a printed scale is taken as out of 4.00.
+  # Open question 12 in docs/open-questions.md; keep false until the committee answers.
+  assume_gpa_scale_4: false
+
 paths:
   cache: .cache

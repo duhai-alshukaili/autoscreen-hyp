@@ -17,6 +17,21 @@ issues.csv
 run.log
 ```
 
+### Run folder of `autoscreen inventory`
+
+This command stops after Stage 3 and writes these files. All of them hold applicant data.
+
+| File | Contents |
+|---|---|
+| `applicants/<application number>.json` | The full Stage 3 record (`ApplicantCheck`) |
+| `fields.csv` | One row per value and page, and one for each page type: both readings with their labels, the third reading, checks failed and passed, confidence, flags, and whether a fact rests on it |
+| `documents.csv` | One row per document: pages, type, level, slot, flags |
+| `checklist.csv` | One row per applicant and required document, with its status |
+| `issues.csv` | One row per issue |
+| `run.json` | Route, announcement, the date used as today, and counts. No timestamp, so a rerun with a warm cache gives identical files |
+
+`--as-of <date>` sets the date used as today. Give the same date to repeat an earlier run exactly. `--reference <folder>` uses other reference tables.
+
 ## manifest.json
 
 Run id and timestamp, route, announcement id and version, SHA-256 of every config and reference file used, AutoScreen version and git commit, Python version, Ollama version, model names and digests, prompt versions, model options, input folder fingerprint (sorted list of file hashes), counts by classification.

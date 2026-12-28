@@ -9,11 +9,13 @@ In the trials, each reader gave about 150 values, of which 19 to 31 were wrong. 
 Reuse the Option 1 normalizers: Arabic-Indic digits to ASCII, day-first dates to ISO, names, countries, degree levels, GPA scales. Remove diacritics from Arabic before comparing.
 
 - When a date is printed in both calendars, compare the Gregorian date. A Hijri date alone is flagged and not converted.
+- A date without day and month is kept as a year, with the flag `incomplete_date`. It never counts as a full date.
+- A country that is not in `config/reference/countries.yaml` keeps its printed form, with the flag `country_unmapped`.
 - **Compare Arabic with Arabic and Latin with Latin.** If one reading is in Arabic and the other in Latin script, they do not confirm each other. Never ask a model to translate one of them.
 
 ## Step 3.2: Match the entries
 
-Match degree entries between readings by degree level. If a level is missing, or a reading has two entries at one level, treat the values as single readings and flag `degree_match_unsure`.
+Match degree entries between readings by degree level. If a level is missing, or a reading has two entries at one level, treat the values as single readings and flag `degree_match_unsure`. Entries with no values, and exact repeats, are left out first.
 
 ## Step 3.3: Checks
 
@@ -32,7 +34,17 @@ Match degree entries between readings by degree level. If a level is missing, or
 | `CHK-RANGE` | Bands 0 to 9 in half steps, age 16 to 80, no future dates | Reject the value |
 | `CHK-CROSS-DOC` | The same fact on two documents agrees, such as birth date on ID card and IELTS | `CONFLICT` |
 
-`CHK-LABEL` covers images because on made-up transcripts without a cumulative GPA both image readers gave the same semester GPA, and one of them often labelled it "Semester 3 GPA". `CHK-GPA-LABEL` covers the case where neither gave a label. `CHK-SCRIPT` exists because `gemma4:e2b` often repeats the English name in the Arabic field. The words that mark a wrong label go in `config/`.
+`CHK-LABEL` covers images because on made-up transcripts without a cumulative GPA both image readers gave the same semester GPA, and one of them often labelled it "Semester 3 GPA". `CHK-GPA-LABEL` covers the case where neither gave a label. `CHK-SCRIPT` exists because `gemma4:e2b` often repeats the English name in the Arabic field. The words that mark a wrong label go in `config/reference/label_words.yaml`.
+
+How the checks are applied:
+
+- **What is not a label.** A reader sometimes returns the schema's own field name as the label, such as `cumulative_gpa` or `major`. This counts as no label: it neither satisfies `CHK-GPA-LABEL` nor fails `CHK-LABEL` for being absent from the text. A label without letters is no label either.
+- **`CHK-GPA-LABEL` is not applied when both readings call the page a `DEGREE_CERTIFICATE`.** Certificates list no semesters, and print the GPA inside a sentence.
+- `CHK-LABEL` also covers `date_of_birth`, with words such as "expiry" and "graduation".
+- **`CHK-MRZ-DIGITS`** reads the zone by fixed positions from the left and adds no missing character. The overall check digit is used only when the line is complete. The positions come from published descriptions of ICAO 9303 part 5, not from the document itself (see `verify/mrz.py`).
+- A zone that differs from the printed civil number is not a conflict, because it may hold the card's own number.
+- `CHK-IELTS-MEAN` passes when the five bands of one reading add up.
+- `CHK-RANGE` uses the run date, or `--as-of`, as today. The age limits are in `config/settings.yaml`. It does not check bands on a TOEFL report.
 
 A rejected or dropped value is recorded as an issue with its reason. It is not turned into "absent". Confirm the ICAO and IELTS rounding rules against their published specifications and cite the source in the code.
 
@@ -47,9 +59,13 @@ The civil number on the ID card itself must be `HIGH` before it can be used in `
 | `LOW` | A check says so, or the page is `low_resolution` and nothing else confirms the value |
 | `CONFLICT` | The readings differ. Keep both. Never average, and never ask a model to choose |
 
-Only `HIGH` may support a `PASS` or `FAIL`. Everything else on a deciding field gives `UNKNOWN`, and so `NEEDS_REVIEW`. If both readings are null, the field is absent. A `READ_FAILED` page is unknown, not absent.
+Only `HIGH` may support a `PASS` or `FAIL`. Everything else on a deciding field gives `UNKNOWN`, and so `NEEDS_REVIEW`. If both readings are null, the field is absent. A `READ_FAILED` page is unknown, not absent: a value that the other reading gives is `MEDIUM` with the flag `one_reading_failed`.
 
-Dates, numbers and scores must match exactly. Titles, majors and institutions may match when one contains the other in the same script. The report shows both.
+Dates, numbers and scores must match exactly. Titles, majors and institutions may match when one contains the other in the same script. Such a value may be `HIGH`, with the flag `partial_agreement`, and the report shows both.
+
+- **Arabic against Latin** gives `MEDIUM` with the flag `different_script`. The readings neither confirm nor contradict each other.
+- **A rejected reading no longer counts.** If the other reading passes, the value is a single reading, so `MEDIUM`.
+- **A `low_resolution` value** is `LOW`, unless both readings agree and either another document gives the same value (`confirmed_elsewhere`) or a valid machine-readable zone does (`confirmed_by_mrz`). A CV confirms nothing, because it is the applicant's own claim.
 
 ## Step 3.5: Arabic pages, where one model takes part twice
 
@@ -70,17 +86,28 @@ With the default settings, `gemma4:e2b` picks the fields from the transcription 
 ## Step 3.6: Documents and inventory
 
 - Use the first reading's `doc_type` when the second agrees. Otherwise flag `type_unconfirmed` and mark the document `present_low_confidence`.
-- Combine `DEGREE_CERTIFICATE` or `TRANSCRIPT` with the degree level to get the route config's types, such as `BACHELOR_CERT` and `MASTER_TRANSCRIPT`. Without a `HIGH` level, the type is unconfirmed.
+- Combine `DEGREE_CERTIFICATE` or `TRANSCRIPT` with the degree level to get the route config's types, such as `BACHELOR_CERT` and `MASTER_TRANSCRIPT`. Without a `HIGH` level, the type is unconfirmed (`level_unconfirmed`).
 - Group consecutive pages of one type into a `Document`. Several types in one file: `multi_document_file`.
 - Compare with the upload slot only now. The detected type wins; a disagreement is flagged `misfiled`.
-- For each required type, report `present`, `missing`, `present_low_confidence` or `duplicate`. A missing document is not a rejection at this stage.
+- For each required type, report `present`, `missing`, `present_low_confidence` or `duplicate`. A missing document is not a rejection at this stage. The required documents are in `config/announcements/`, and what each upload slot is for is in `config/reference/slot_types.yaml`.
 
 ## Step 3.7: Applicant facts
 
 Build one `ApplicantFacts` record, as in Option 1. The ID card is the reference for identity, conflicts stay visible, and register values are cross-checks only.
 
+- **Facts come only from suitable documents**, listed in `config/reference/field_sources.yaml`. Nationality, for example, comes from the ID card and not from a certificate that mentions a country. Values on other pages can only raise a conflict. A page counts as a type only if the other reading says the same, says `UNKNOWN`, or failed.
+- **What raises a conflict (`CHK-CROSS-DOC`).** A `HIGH` value on any page, or a `MEDIUM` or `CONFLICT` value on an equally good or better source when none of its readings gives the fact. **An unclear reading does not override a value that a valid machine-readable zone confirms** (decided 28 December 2026): there, both readings must agree on the other value to raise a conflict. Titles and classifications are not compared between documents, because each document words them differently.
+- **A document in another person's name** raises the blocking issue `name_mismatch`. Names are compared within one script, with the limit `linking.name_match_min`.
+- **`gpa_4` needs a `HIGH` scale on the same page as the GPA.** A scale printed beside the GPA, as in "3.10 out of 4.00", counts (`scale_beside_gpa`). Without a printed scale there is no `gpa_4`. Open question 12 asks whether the committee allows an assumption; the switch is `checks.assume_gpa_scale_4`, default no.
+
 - A percentage or a UK degree class has no `gpa_4` until the committee approves a conversion table.
 - Unmapped majors stay unmapped. A model may suggest a field code to the reviewer, but the suggestion never feeds a rule.
+
+## Open risks
+
+1. **Some wrong values that both readings share may reach `HIGH`.** On the 38 real trial pages, with prompts version 1, both readings agreed on a wrong nationality, a wrong degree title and a wrong award date. What the readers picked up is not known, and **no check here is known to catch them**. The nationality is stopped if it was not on the ID card, and the award date only if a reader copied a label such as "Date of issue". Nothing targets the degree title. `autoscreen evaluate --run` on the real pages shows whether any survives. The tool must not be used for a real round while one does.
+2. **Few real pages seem to print a GPA scale.** Neither reader got one right on the trial pages, so `LP-GPA` may send most applicants to review.
+3. **The back of an ID card can still put the identity in conflict.** Readers copy pieces of the machine-readable lines as a birth date, nationality or civil number. This does no harm when a valid zone confirms the front. If the zone could not be read correctly, the identity goes to review.
 
 ## Tests
 

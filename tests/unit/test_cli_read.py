@@ -11,7 +11,7 @@ import yaml
 from PIL import Image
 from typer.testing import CliRunner
 
-from autoscreen.cli import NOT_IMPLEMENTED_EXIT, app
+from autoscreen.cli import app
 from autoscreen.ingest import pages as pages_mod
 from autoscreen.ingest.orient import Osd
 from autoscreen.read.table import load_rows
@@ -130,7 +130,8 @@ def test_evaluate_refuses_what_it_cannot_score(tmp_path: Path) -> None:
     truth = tmp_path / "t.csv"
     truth.write_text("file,page,field,correct_value\n")
     args = ["evaluate", "--truth", str(truth), "--run"]
-    assert runner.invoke(app, [*args, str(tmp_path)]).exit_code == NOT_IMPLEMENTED_EXIT
+    result = runner.invoke(app, [*args, str(tmp_path)])
+    assert result.exit_code == 1 and "no fields.csv" in result.output
     assert runner.invoke(app, [*args, str(truth)]).exit_code == 1
 
 

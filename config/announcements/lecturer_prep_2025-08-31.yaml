@@ -1,0 +1,20 @@
+# Lecturer Preparation Programme announcement, 31 August 2025.
+#
+# Only the required documents so far (criteria-catalogue.md). Phase 5 adds the rules.
+# The application window is not stated in the catalogue, so it stays empty.
+announcement_id: lecturer_prep_2025-08-31
+route: LECTURER_PREP
+announcement_date: 2025-08-31
+application_open: null
+application_close: null
+source_document: Lecturer_Preparation_Program_Announcement_EN.docx
+required_documents:
+  - name: national_id
+    any_of: [NATIONAL_ID]
+  - name: bachelor_certificate
+    any_of: [BACHELOR_CERT, GRADUATION_LETTER]
+  - name: bachelor_transcript
+    any_of: [BACHELOR_TRANSCRIPT]
+  - name: english_proof
+    any_of: [IELTS_TRF, TOEFL_REPORT]
+    note: graduates of the exempt countries may lack this; LP-ENG decides

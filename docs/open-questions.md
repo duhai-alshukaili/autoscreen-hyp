@@ -13,3 +13,4 @@ Claude Code adds to this list whenever a criterion is ambiguous. Each item names
 9. **GPA conversions** for non-4.0 scales (percentages, 5.0 scales, UK classes): which conversion table is approved?
 10. **Field alignment.** Which taxonomy defines "same knowledge domain", and which fields are taught at Rustaq College of Education?
 11. **Academic Faculty Positions** criteria are still to be supplied.
+12. **GPA without a printed scale.** May a GPA of 4.00 or less be taken as "out of 4.00" when the document prints no scale? On the trial pages few documents seemed to print one, so most applicants could go to review on `LP-GPA`. Default: no, sent to review. Switch: `checks.assume_gpa_scale_4` in `config/settings.yaml`.

@@ -178,8 +178,8 @@ Check: open one HTML report and confirm that each value sits beside its page ima
 1. **Prepare reference values** for the four sample applicants who were not in the trials, in the same columns as `allowed_marked.csv`. A person should write or confirm them without looking at the tool's answers.
 2. **Run the full tool** on all eight applicants, once for each route:
    ```
-   uv run autoscreen screen --route LECTURER_PREP --input <data>/LECTURER_PREP --register <data>/applicants.xlsx --out <data>/runs
-   uv run autoscreen screen --route INTERNAL_REPLACEMENT --input <data>/INTERNAL_REPLACEMENT --register <data>/applicants.xlsx --out <data>/runs
+   uv run autoscreen screen --route LECTURER_PREP --input <data> --register <data>/applicants.xlsx --out <data>/runs
+   uv run autoscreen screen --route INTERNAL_REPLACEMENT --input <data> --register <data>/applicants.xlsx --out <data>/runs
    ```
 3. **Score each run** with `autoscreen evaluate`, giving it the run folder and both reference files.
 

@@ -22,9 +22,9 @@ from autoscreen.models import (
 
 READ_FAILED = "READ_FAILED"
 
-_PERSON = ("holder_name_en", "holder_name_ar", "civil_id_number", "date_of_birth", "nationality")
-_DEGREE = tuple(f for f in DegreeReading.model_fields if f != "degree_level")
-_GROUPS = {
+PERSON = ("holder_name_en", "holder_name_ar", "civil_id_number", "date_of_birth", "nationality")
+DEGREE_VALUES = tuple(f for f in DegreeReading.model_fields if f != "degree_level")
+GROUPS = {
     "english_test": tuple(EnglishTestReading.model_fields),
     "equivalency": tuple(EquivalencyReading.model_fields),
     "employment": tuple(EmploymentReading.model_fields),
@@ -49,12 +49,12 @@ COLUMNS = Row._fields
 SINGLE_FIELDS = frozenset(
     {
         *("doc_type", "degree_level"),
-        *_PERSON,
-        *_DEGREE,
-        *(f"{group}.{name}" for group, names in _GROUPS.items() for name in names),
+        *PERSON,
+        *DEGREE_VALUES,
+        *(f"{group}.{name}" for group, names in GROUPS.items() for name in names),
     }
 )
-DEGREE_FIELDS = frozenset({"degree_level", *_DEGREE})
+DEGREE_FIELDS = frozenset({"degree_level", *DEGREE_VALUES})
 
 
 def rows_of(file: str, reading: PageReading, flags: Iterable[str]) -> list[Row]:
@@ -75,7 +75,7 @@ def rows_of(file: str, reading: PageReading, flags: Iterable[str]) -> list[Row]:
         add(READ_FAILED, None)
         return rows
     add("doc_type", ReadValue(raw=values.doc_type.value, label=None))
-    for name in _PERSON:
+    for name in PERSON:
         add(name, getattr(values, name))
     for number in values.other_id_numbers:
         if number.raw:
@@ -85,12 +85,12 @@ def rows_of(file: str, reading: PageReading, flags: Iterable[str]) -> list[Row]:
     for n, entry in enumerate(values.degrees, start=1):
         level = entry.degree_level
         add("degree_level", ReadValue(raw=level.value, label=None) if level else None, str(n))
-        for name in _DEGREE:
+        for name in DEGREE_VALUES:
             add(name, getattr(entry, name), str(n))
     if not values.degrees:
-        for name in ("degree_level", *_DEGREE):
+        for name in ("degree_level", *DEGREE_VALUES):
             add(name, None)
-    for group, names in _GROUPS.items():
+    for group, names in GROUPS.items():
         part = getattr(values, group)
         for name in names:
             add(f"{group}.{name}", getattr(part, name) if part else None)

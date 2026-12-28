@@ -418,8 +418,9 @@ class FieldValue(AutoScreenModel):
 
     field: str
     degree_level: DegreeLevel | None = None
-    # Normalized value. Dates are ISO "YYYY-MM-DD" strings so JSON round-trips exactly.
-    value: str | int | float | bool | None
+    # Normalized value, always text so JSON round-trips exactly: dates are ISO "YYYY-MM-DD", or a
+    # year alone when nothing else is printed. None: the readings differ, or a check rejected it.
+    value: str | None
     scale: str | None = None
     doc_id: str
     page: int = Field(ge=1)
@@ -447,6 +448,7 @@ class Identity(AutoScreenModel):
 
 class DegreeFacts(AutoScreenModel):
     level: DegreeLevel
+    level_evidence: FieldValue | None = None
     title: FieldValue | None = None
     major: FieldValue | None = None
     field_code: str | None = None
@@ -456,7 +458,7 @@ class DegreeFacts(AutoScreenModel):
     gpa_raw: FieldValue | None = None
     gpa_scale: str | None = None
     gpa_4: float | None = None  # on another scale, only through an approved conversion table
-    has_equivalency: bool = False
+    has_equivalency: bool | None = False  # None: a page may be one, but its type is unsure
     supporting_docs: tuple[str, ...] = ()  # doc_ids
 
 
@@ -487,6 +489,8 @@ class RegisterChecks(AutoScreenModel):
 
 
 class ApplicantFacts(AutoScreenModel):
+    """What the rules may use. A value with confidence below HIGH never decides a rule."""
+
     applicant_id: str
     identity: Identity = Field(default_factory=Identity)
     degrees: tuple[DegreeFacts, ...] = ()
@@ -494,6 +498,30 @@ class ApplicantFacts(AutoScreenModel):
     employment: EmploymentFacts = Field(default_factory=EmploymentFacts)
     register_checks: RegisterChecks = Field(default_factory=RegisterChecks)
     conflicts: tuple[Conflict, ...] = ()
+
+
+class PageCheck(AutoScreenModel):
+    """How one page was read. Every page has one, also when no value was found on it."""
+
+    file_id: str
+    doc_id: str
+    page: int = Field(ge=1)
+    route: ReadingRoute
+    first_type: PageType | None  # None: that reading failed
+    second_type: PageType | None
+    flags: tuple[str, ...] = ()
+
+
+class ApplicantCheck(AutoScreenModel):
+    """Everything Stage 3 finds out about one applicant."""
+
+    applicant: Applicant
+    documents: tuple[Document, ...] = ()
+    inventory: Inventory
+    pages: tuple[PageCheck, ...] = ()
+    values: tuple[FieldValue, ...] = ()  # every value on every page
+    facts: ApplicantFacts
+    issues: tuple[Issue, ...] = ()  # of all stages so far
 
 
 # ---------------------------------------------------------------------------

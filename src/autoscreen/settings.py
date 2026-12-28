@@ -98,6 +98,12 @@ class LinkingSettings(AutoScreenModel):
     name_match_min: float = Field(ge=0, le=100)
 
 
+class ChecksSettings(AutoScreenModel):
+    min_age: int = Field(ge=0)
+    max_age: int = Field(ge=1)
+    assume_gpa_scale_4: bool
+
+
 class PathsSettings(AutoScreenModel):
     cache: str = Field(min_length=1)
 
@@ -111,6 +117,7 @@ class Settings(AutoScreenModel):
     pages: PagesSettings
     ingest: IngestSettings
     linking: LinkingSettings
+    checks: ChecksSettings
     paths: PathsSettings
 
 

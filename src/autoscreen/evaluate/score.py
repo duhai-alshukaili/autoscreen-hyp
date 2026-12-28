@@ -2,20 +2,16 @@
 
 from __future__ import annotations
 
-import re
-import unicodedata
 from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from datetime import date, datetime
-from decimal import Decimal
 from enum import StrEnum
-
-from dateutil import parser as dates
 
 from autoscreen.evaluate.truth import PageKey, Truth, TruthProblem, page_key
 from autoscreen.models import DegreeLevel
-from autoscreen.normalize.digits import normalize_page_text
+from autoscreen.normalize.dates import complete_date
+from autoscreen.normalize.numbers import number, same_gpa, scale
+from autoscreen.normalize.text import english_test_name, fold_alefs, holds, plain, squash
 from autoscreen.read.table import DEGREE_FIELDS, READ_FAILED, Row
 
 # The 13 fields the trials counted, because an eligibility rule depends on them.
@@ -33,45 +29,6 @@ NAMES = {"holder_name_en", "holder_name_ar"}
 # Extra words may matter here: LP-ENG asks for IELTS for UKVI, not any IELTS.
 PHRASES = {"degree_title", "major", "institution", "english_test.name", *NAMES}
 CONTAINED_AGREES = {"degree_title", "major", "institution"}  # step 3.4 of the cross-check
-TEST_NAMES = {
-    "international english language testing system": "ielts",
-    "test of english as a foreign language": "toefl",
-}
-
-_ALEFS = str.maketrans("أإآٱ", "اااا")
-# Gregorian months as printed in the Gulf, in the Levant and in English, alefs already folded.
-_MONTHS = (
-    ("jan", "january", "يناير", "كانون الثاني"),
-    ("feb", "february", "فبراير", "شباط"),
-    ("mar", "march", "مارس", "اذار"),
-    ("apr", "april", "ابريل", "نيسان"),
-    ("may", "مايو", "ايار"),
-    ("jun", "june", "يونيو", "يونيه", "حزيران"),
-    ("jul", "july", "يوليو", "يوليه", "تموز"),
-    ("aug", "august", "اغسطس", "اب"),
-    ("sep", "sept", "september", "سبتمبر", "ايلول"),
-    ("oct", "october", "اكتوبر", "تشرين الاول"),
-    ("nov", "november", "نوفمبر", "تشرين الثاني"),
-    ("dec", "december", "ديسمبر", "كانون الاول"),
-)
-_MONTH_NUMBER = {name: n for n, names in enumerate(_MONTHS, start=1) for name in names}
-_MONTH = rf"(?P<name>{'|'.join(sorted(_MONTH_NUMBER, key=len, reverse=True))})\.?"
-_DAY = r"(?<!\d)(?P<d>\d{1,2})"
-_YEAR = r"(?P<y>(?:19|20)\d\d)(?!\d)"  # Hijri years are far below 1900
-_SEP = r"\s*[-/.]\s*"
-_GAP = r"[\s,،/-]*"
-_GREGORIAN = tuple(
-    re.compile(pattern)
-    for pattern in (
-        rf"(?<!\d){_YEAR}{_SEP}(?P<m>\d{{1,2}}){_SEP}(?P<d>\d{{1,2}})(?!\d)",
-        rf"{_DAY}{_SEP}(?P<m>\d{{1,2}}){_SEP}{_YEAR}",
-        rf"{_DAY}(?:st|nd|rd|th)?{_GAP}(?:of\s+)?{_MONTH}{_GAP}{_YEAR}",
-        rf"(?<!\w){_MONTH}\s*(?P<d>\d{{1,2}})(?:st|nd|rd|th)?[\s,،]+{_YEAR}",
-    )
-)
-_NUMBER = re.compile(r"(\d+(?:[.,\u066b]\d+)?)%?")
-_OUT_OF = re.compile(r"\s*(?:/|\bout\s+of\b|\bمن\b)\s*")
-_ARABIC_MARKS = re.compile("[\u0610-\u061a\u0640\u064b-\u065f\u0670]")  # diacritics and tatweel
 _LEVELS = {"": 0, DegreeLevel.BACHELOR: 1, DegreeLevel.MASTER: 2, DegreeLevel.PHD: 3}
 
 
@@ -129,100 +86,31 @@ class Score:
     pages_without_truth: int
 
 
-def _plain(text: str) -> str:
-    text = normalize_page_text(unicodedata.normalize("NFKC", text))
-    return _ARABIC_MARKS.sub("", text).casefold()
-
-
-def _gregorian(text: str) -> set[date]:
-    """Every complete Gregorian date in the text, whatever words surround it."""
-    found = set()
-    for match in (m for pattern in _GREGORIAN for m in pattern.finditer(text)):
-        part = match.groupdict()
-        month = _MONTH_NUMBER[part["name"]] if "name" in part else int(part["m"])
-        try:
-            found.add(date(int(part["y"]), month, int(part["d"])))
-        except ValueError:
-            continue  # no such day
-    return found
-
-
-def _date(text: str) -> str | None:
-    """ISO form of a complete day-first date. None when the day or month is not printed, or when
-    the text holds two different Gregorian dates."""
-    text = text.translate(_ALEFS)
-    found = _gregorian(text)
-    if not found:
-        try:
-            # Whatever is missing comes from the default, so two defaults must give one answer.
-            found = {
-                dates.parse(text, dayfirst=True, default=datetime(year, month, day)).date()
-                for year, month, day in ((2000, 1, 1), (2001, 2, 2))
-            }
-        except (ValueError, OverflowError):
-            return None
-    return found.pop().isoformat() if len(found) == 1 else None
-
-
-def _number(text: str) -> Decimal | None:
-    match = _NUMBER.fullmatch("".join(text.split()))
-    return Decimal(re.sub("[,\u066b]", ".", match[1])) if match else None
-
-
-def _gpa(text: str) -> tuple[Decimal | None, Decimal | None]:
-    """A GPA and, when printed beside it, its scale: ``3.10 out of 4.00``."""
-    value, *scale = _OUT_OF.split(text, maxsplit=1)
-    return _number(value), _number(scale[0]) if scale else None
-
-
-def _same_gpa(a: str, b: str) -> bool:
-    (value, scale), (other, other_scale) = _gpa(a), _gpa(b)
-    return (
-        value is not None
-        and value == other
-        and (scale is None or other_scale is None or scale == other_scale)
-    )
-
-
 def _same(field: str, a: str, b: str) -> bool:
-    if "".join(a.split()) == "".join(b.split()):
+    if squash(a) == squash(b):
         return True
     if field in DATES:
-        day = _date(a)
-        return day is not None and day == _date(b)
+        day = complete_date(a)
+        return day is not None and day == complete_date(b)
     if field == "gpa":
-        return _same_gpa(a, b)
-    if field == "gpa_scale":
-        a, b = (_OUT_OF.sub("", t, count=1) if _OUT_OF.match(t) else t for t in (a, b))
+        return same_gpa(a, b)
     if field in NUMBERS:
-        number = _number(a)
-        return number is not None and number == _number(b)
+        read = scale if field == "gpa_scale" else number
+        return read(a) is not None and read(a) == read(b)
     return False
 
 
-def _holds(a: str, b: str) -> bool:
-    """Whether all words of one phrase occur, in order and together, in the other."""
-    short, long = sorted((re.findall(r"\w+", a), re.findall(r"\w+", b)), key=len)
-    size = len(short)
-    return size > 0 and any(long[i : i + size] == short for i in range(len(long) - size + 1))
-
-
 def _comparable(field: str, text: str) -> str:
-    text = _plain(text)
     if field in NAMES:
-        return text.translate(_ALEFS)
-    if field == "english_test.name":
-        text = " ".join(text.split())
-        for full, short in TEST_NAMES.items():
-            text = text.replace(full, short)
-    return text
+        return fold_alefs(plain(text))
+    return english_test_name(text) if field == "english_test.name" else plain(text)
 
 
 def compare(field: str, raw: str, accepted: Iterable[str]) -> Outcome:
     read, wanted = _comparable(field, raw), [_comparable(field, a) for a in accepted]
     if any(_same(field, read, w) for w in wanted):
         return Outcome.RIGHT
-    if field in PHRASES and any(_holds(read, w) for w in wanted):
+    if field in PHRASES and any(holds(read, w) for w in wanted):
         return Outcome.PARTIAL
     return Outcome.WRONG
 
