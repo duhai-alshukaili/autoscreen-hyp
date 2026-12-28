@@ -21,6 +21,18 @@ One call per page, with the same schema for every page. The first and second rea
 
 Each value is **always** an object with `raw` (as printed, or null if the page does not show it) and `label` (the printed label beside it, or null). The object itself is never null: when it could be, `gemma4:e2b` answered null for nearly every value on the made-up pages, though it filled the same fields with this shape. `english_test`, `equivalency` and `employment` are null when the page has no such part. Do not ask for a confidence number.
 
+**Names the models see.** Five fields have a more descriptive name in the schema and the prompts than in the code, the readings file and the rest of these specs:
+
+| Here | Sent to the models |
+|---|---|
+| `holder_name_en` | `holder_name_in_english` |
+| `holder_name_ar` | `holder_name_in_arabic_script` |
+| `award_date` | `award_or_graduation_date` |
+| `gpa` | `cumulative_gpa` |
+| `english_test.name` | `test_name` |
+
+With `name`, `gemma4:e2b` gave the candidate's first name as the name of the test. The schema holds no notes meant for developers. The comparison behind this is in `06-evaluation.md`.
+
 The trials used a flat schema that held one degree per page. The list of degrees is new, so the checkpoint in SETUP.md must confirm that both models follow it.
 
 ## Step 1.2: Read with the first reader

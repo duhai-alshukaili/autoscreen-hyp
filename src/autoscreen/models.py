@@ -288,31 +288,37 @@ class ReadFailure(AutoScreenModel):
 # No field here has a default. A key the model leaves out must fail validation, because an
 # omitted key is not the same as "the page does not show this", which the model states as a null
 # raw.
+#
+# These classes have no docstrings, because Pydantic would send them to the model. An alias is the
+# name the model sees: descriptive names gave fewer wrong values (01-first-reading.md, step 1.1).
 # ---------------------------------------------------------------------------
 
 
+# Always an object, also when nothing is printed. When the whole object could be null, gemma4
+# answered null for nearly every value (docs/specs/01-first-reading.md, step 1.1).
 class ReadValue(AutoScreenModel):
-    """Always an object, also when nothing is printed. When the whole object could be null, gemma4
-    answered null for nearly every value (docs/specs/01-first-reading.md, step 1.1)."""
-
     raw: str | None  # exactly as printed, numbers included; None: not on the page
     label: str | None  # the printed label beside it
 
 
 class DegreeReading(AutoScreenModel):
+    model_config = ConfigDict(populate_by_name=True)
+
     degree_level: DegreeLevel | None
     degree_title: ReadValue
     major: ReadValue
     institution: ReadValue
     institution_country: ReadValue
-    award_date: ReadValue
-    gpa: ReadValue
+    award_date: ReadValue = Field(alias="award_or_graduation_date")
+    gpa: ReadValue = Field(alias="cumulative_gpa")
     gpa_scale: ReadValue
     classification: ReadValue
 
 
 class EnglishTestReading(AutoScreenModel):
-    name: ReadValue
+    model_config = ConfigDict(populate_by_name=True)
+
+    name: ReadValue = Field(alias="test_name")
     overall: ReadValue
     listening: ReadValue
     reading: ReadValue
@@ -334,12 +340,13 @@ class EmploymentReading(AutoScreenModel):
     branch: ReadValue
 
 
+# What one reader found on one page. Its JSON schema is sent to the model.
 class PageValues(AutoScreenModel):
-    """What one reader found on one page. Its JSON schema is sent to the model."""
+    model_config = ConfigDict(populate_by_name=True)
 
     doc_type: PageType
-    holder_name_en: ReadValue
-    holder_name_ar: ReadValue
+    holder_name_en: ReadValue = Field(alias="holder_name_in_english")
+    holder_name_ar: ReadValue = Field(alias="holder_name_in_arabic_script")
     civil_id_number: ReadValue
     other_id_numbers: tuple[ReadValue, ...]
     date_of_birth: ReadValue

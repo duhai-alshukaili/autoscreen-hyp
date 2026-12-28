@@ -102,7 +102,7 @@ def test_plain_page_is_read_from_its_image(fake: FakeOllama, cfg: Settings, tmp_
     (reading,) = done.readings
     assert (reading.role, reading.route) == (ReadingRole.FIRST, ReadingRoute.IMAGE)
     assert reading.models == {QWEN: f"digest-{QWEN}"}
-    assert reading.prompt_versions == {"PROMPT-READ-IMAGE": "1"}
+    assert reading.prompt_versions == {"PROMPT-READ-IMAGE": "2"}
     (chat,) = fake.chats
     assert _content(chat) == PROMPTS.image.text
     assert chat["messages"][0]["images"] == [_png(tmp_path, "a_reader.png")]
@@ -116,7 +116,7 @@ def test_text_layer_page_sends_text_and_no_image(
     done = _first(cfg, tmp_path, [_page(tmp_path, "a", text_layer="stored page text")])
     (reading,) = done.readings
     assert reading.route is ReadingRoute.TEXT_LAYER
-    assert reading.prompt_versions == {"PROMPT-READ-TEXT": "1"}
+    assert reading.prompt_versions == {"PROMPT-READ-TEXT": "2"}
     (chat,) = fake.chats
     assert "images" not in chat["messages"][0]
     assert _content(chat).startswith(PROMPTS.text.text)

@@ -14,6 +14,24 @@ On the four Arabic pages, once upright, the Nuqta route was best: 17 right, 2 wr
 
 These results used older prompts. The new prompts, the checks, and the combined flow have not been run. About a third of the values are expected to need manual review.
 
+## Prompts version 2
+
+On the 38 trial pages, version 1 gave 38 wrong deciding values in the first reading and 83 in the second. 23 and 51 of them were for fields that the page does not print. Both readings gave the same wrong value 8 times.
+
+Layouts were then compared on 20 made-up pages, and the best one checked on 36 others. Counts are deciding fields, both readers on the page image:
+
+| Layout | Pages | Right | Partial | Wrong | Missed | Both agree on a wrong value |
+|---|---|---|---|---|---|---|
+| Version 1 | 20 | 158 | 27 | 31 | 6 | 1 |
+| The trials' prompt and flat schema | 20 | 152 | 22 | 33 | 12 | 11 |
+| **Version 2: descriptive field names, no developer notes in the schema** | 20 | 165 | 26 | 24 | 3 | 1 |
+| Version 2, with the label before the value and other numbers before the civil number | 20 | 140 | 30 | 40 | 15 | 1 |
+| The same, with descriptions in the schema and shorter rules | 20 | 130 | 33 | 58 | 15 | 4 |
+| Version 1 | other 36 | 263 | 56 | 61 | 5 | 3 |
+| **Version 2** | other 36 | 275 | 54 | 49 | 3 | 3 |
+
+Most of the remaining wrong values are other numbers that `gemma4:e2b` gives as the civil number. The checks of Stage 3 are meant to catch these. Version 2 has not been run on real pages; this happens once Stage 3 exists, so that wrong values at `HIGH` can be counted.
+
 ## Commands
 
 **`autoscreen read --input <folder or files> --out readings.csv`** runs Stages 0 to 2 only. It writes one row per file, page, role and field: `file, page, role, route, field, degree_index, raw, label, flags`. The options `--arabic-field-reader <model>` and `--only-arabic` support the checkpoint in SETUP.md. Console output shows counts only.
@@ -29,11 +47,22 @@ For a readings file it prints counts only, and writes the values and places to `
 
 | Outcome | Meaning |
 |---|---|
-| `right` | Equal to the correct value. Case, spacing, digit script and Arabic diacritics are ignored; complete dates compare day first, and GPAs, scales and scores compare as numbers |
-| `partial` | For a degree title, major or institution, one of the two contains all words of the other. A person must judge; it counts neither as right nor as wrong |
+| `right` | Equal to the correct value. Case, spacing, digit script and Arabic diacritics are ignored; complete dates compare day first, and GPAs, scales and scores compare as numbers. See the notes below |
+| `partial` | For a degree title, major, institution, holder name or English test name, one of the two contains all words of the other. A person must judge; it counts neither as right nor as wrong |
 | `wrong` | Any other value, including a value for a field that the page does not print |
 | `missed` | The page prints the value and the reading is null |
 | `unread` | The page prints the value and the reading of the page failed |
+
+Notes on comparing:
+
+- **Dates:** Arabic month names, a calendar mark such as `م`, and surrounding words are ignored. The text must hold exactly one complete Gregorian date; a Hijri date beside it is skipped, and a Hijri date alone is not converted. A year-first date is always year, month, day.
+- **GPA:** the scale may be printed beside it, as in "3.10 out of 4.00" or "3.10 / 4.00". If both sides give a scale, the scales must be equal too.
+- **Names:** the forms of alef (`أ إ آ ا`) count as one letter. A title or an extra name gives `partial`.
+- **English test:** the full names of IELTS and TOEFL equal their abbreviations. Extra words such as "Academic" or "for UKVI" give `partial`, because `LP-ENG` depends on the kind of IELTS.
+
+The report splits `wrong` into `invented` (the reference has no value, so the page does not print the field) and `misread` (the page prints another value). It also counts the deciding fields where the first and second reading give the same value, by outcome. A wrong value there could reach `HIGH`, so this count matters most before Stage 3 exists. It is taken before any check, and uses the agreement rule of step 3.4: titles, majors and institutions also agree when one contains the other. If the two outcomes differ, the worse one counts. The scored file marks these in `wrong_kind` and `both_agree`.
+
+This affects scoring only. `raw` in the readings file stays exactly as the model gave it.
 
 The trials had no `partial`: the person marking decided. Compare their counts with this in mind.
 

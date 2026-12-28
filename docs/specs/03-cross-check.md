@@ -21,7 +21,9 @@ Match degree entries between readings by degree level. If a level is missing, or
 |---|---|---|
 | `CHK-CIVIL-ID` | A civil number equals the one on the applicant's ID card | Drop the value and flag it. Never use it, even if both readings agree |
 | `CHK-GROUNDED` | A value read from text (Arabic route or text layer) appears in that text, after removing diacritics and extra spaces and normalizing digits | `LOW` |
-| `CHK-LABEL` | On text routes, a returned `label` appears in the text. For `gpa`, `award_date` and `civil_id_number`, the label must not name something else, such as a semester GPA, an issue date or a student number | `LOW` |
+| `CHK-LABEL` | On text routes, a returned `label` appears in the text. On every route, including images, the label of a `gpa`, `award_date` or `civil_id_number` must not name something else, such as a semester GPA, an issue date, a student number or a phone number | `LOW` |
+| `CHK-GPA-LABEL` | At least one of the two readings gives a label for the GPA | `LOW` |
+| `CHK-SCRIPT` | `holder_name_ar` contains Arabic letters, and `holder_name_en` contains Latin letters | Reject the value |
 | `CHK-GPA` | Numeric and not above its scale | Reject the value |
 | `CHK-CLASS` | In `config/reference/degree_classes.yaml` | Reject the value |
 | `CHK-MRZ-DIGITS` | Check digits in the machine-readable zone on the back of the ID card (ICAO 9303) | Ignore the zone |
@@ -29,6 +31,8 @@ Match degree entries between readings by degree level. If a level is missing, or
 | `CHK-IELTS-MEAN` | Overall band equals the mean of the four skills, rounded to the nearest half band | `LOW` |
 | `CHK-RANGE` | Bands 0 to 9 in half steps, age 16 to 80, no future dates | Reject the value |
 | `CHK-CROSS-DOC` | The same fact on two documents agrees, such as birth date on ID card and IELTS | `CONFLICT` |
+
+`CHK-LABEL` covers images because on made-up transcripts without a cumulative GPA both image readers gave the same semester GPA, and one of them often labelled it "Semester 3 GPA". `CHK-GPA-LABEL` covers the case where neither gave a label. `CHK-SCRIPT` exists because `gemma4:e2b` often repeats the English name in the Arabic field. The words that mark a wrong label go in `config/`.
 
 A rejected or dropped value is recorded as an issue with its reason. It is not turned into "absent". Confirm the ICAO and IELTS rounding rules against their published specifications and cite the source in the code.
 
@@ -84,6 +88,8 @@ Build one `ApplicantFacts` record, as in Option 1. The ID card is the reference 
 - Both readings give a student number as the civil number: the value is dropped.
 - "Regular", "Graduated" and a Dean's List entry are rejected as classifications. "امتياز" in `gpa` is rejected.
 - First reading "Information Systems", transcription "نظم المعلومات": `CHK-GROUNDED` fails. Arabic against Latin is not agreement.
+- Image page, both readings give the same semester GPA: `LOW` when either label says "Semester", and `LOW` when neither has a label.
+- An English name in `holder_name_ar` is rejected and reported, not treated as absent.
 - A diacritic or digit-script difference alone does not break grounding or agreement.
 - Arabic page: `third_reading_differs` with the veto off and on.
 - Machine-readable zone: valid lines, one altered digit, `O` read for `0`.

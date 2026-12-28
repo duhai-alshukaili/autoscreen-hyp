@@ -4,6 +4,8 @@ autoscreen-data/
 runs/
 trials/
 .cache/
+readings*.csv
+allowed_marked*.csv
 *.xlsx
 !tests/fixtures/**/*.xlsx
 
@@ -16,3 +18,7 @@ __pycache__/
 .ruff_cache/
 .coverage
 .env
+
+# working files
+out1.txt
+out2.txt

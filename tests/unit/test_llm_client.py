@@ -4,6 +4,7 @@ import base64
 import io
 import json
 import logging
+import re
 import socket
 from collections.abc import Iterator
 from pathlib import Path
@@ -406,13 +407,16 @@ def test_only_the_client_talks_to_a_server(repo_root: Path) -> None:
 def test_reading_prompt(repo_root: Path) -> None:
     folder = repo_root / "config/prompts"
     prompt = load_reading_prompt("read_image.md", PageValues, folder)
-    assert (prompt.id, prompt.version) == ("PROMPT-READ-IMAGE", "1")
+    assert (prompt.id, prompt.version) == ("PROMPT-READ-IMAGE", "2")
     assert "<!--" not in prompt.text
     rules = (folder / "_shared_rules.md").read_text(encoding="utf-8").strip()
     assert prompt.text.startswith("You are reading one page")
     assert rules in prompt.text
     schema = prompt.text.split("schema:\n")[-1]
     assert json.loads(schema) == PageValues.model_json_schema()
+    # The rules speak of fields by the names the schema gives them.
+    named = set(re.findall(r"`([a-z_]+)`", rules))
+    assert named and all(f'"{name}"' in schema for name in named)
 
 
 def test_transcribe_prompt_is_sent_as_it_is(repo_root: Path) -> None:

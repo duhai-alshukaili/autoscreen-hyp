@@ -121,6 +121,32 @@ def test_json_schema_requires_every_key() -> None:
             assert sorted(part["required"]) == sorted(part["properties"])
 
 
+def test_the_model_sees_descriptive_names_and_the_code_keeps_its_own() -> None:
+    schema = PageValues.model_json_schema()
+    parts = schema["$defs"]
+    assert {"holder_name_in_english", "holder_name_in_arabic_script"} <= set(schema["properties"])
+    assert {"cumulative_gpa", "award_or_graduation_date"} <= set(
+        parts["DegreeReading"]["properties"]
+    )
+    assert "test_name" in parts["EnglishTestReading"]["properties"]
+    sent = json.dumps(schema)
+    assert not any(f'"{old}"' in sent for old in ("gpa", "award_date", "name", "holder_name_ar"))
+
+    data = degree()
+    data["cumulative_gpa"] = value("3.42")
+    del data["gpa"]
+    read = DegreeReading.model_validate(data)
+    assert read.gpa.raw == "3.42"
+    assert "gpa" in read.model_dump()
+    assert DegreeReading.model_validate_json(read.to_json()) == read
+
+
+def test_no_note_for_developers_is_sent_to_the_model() -> None:
+    schema = PageValues.model_json_schema()
+    names = ("ReadValue", "DegreeReading", "EnglishTestReading")
+    assert all("description" not in part for part in (schema, *(schema["$defs"][n] for n in names)))
+
+
 def test_raw_values_are_text() -> None:
     with pytest.raises(ValidationError):
         DegreeReading.model_validate(degree(gpa={"raw": 3.42, "label": None}))
