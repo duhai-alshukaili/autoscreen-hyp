@@ -125,11 +125,7 @@ Try it first on the made-up applicants that come with the project:
 uv run autoscreen screen --route LECTURER_PREP --input tests/fixtures/applicants --register tests/fixtures/applicants.xlsx --out ../autoscreen-demo/lp
 ```
 
-Then on your own files:
-
-```
-uv run autoscreen screen --route LECTURER_PREP --input ../autoscreen-data --register ../autoscreen-data/applicants.xlsx --out ../autoscreen-data/runs/lp1
-```
+To screen real applicants, follow [Run on real data](#run-on-real-data) below.
 
 | Option | Meaning |
 |---|---|
@@ -142,6 +138,48 @@ uv run autoscreen screen --route LECTURER_PREP --input ../autoscreen-data --regi
 **Time:** about 20 seconds per page the first time. Finished pages are kept, so repeating a run takes seconds, and a run that stopped continues where it left off when you give the same command again. Do not start two runs at once, because they share one graphics card.
 
 The screen shows progress and counts only, never names or values.
+
+### Run on real data
+
+Until the accuracy check in step 6 shows 0, treat a real run as a test. Do not base any decision on it.
+
+**1. Put the files in place.** Arrange them as in [section 3](#3-prepare-the-applicant-files), in a folder beside the project, not inside it. These commands use `../autoscreen-data`. Close `applicants.xlsx` in Excel.
+
+**2. Check the settings.** The last line must be `The configuration is valid.`
+
+```
+uv run autoscreen check-config
+```
+
+**3. Run one route at a time.** Wait for the first command to finish before you start the second. Leave out a route that has no applicants.
+
+```
+D=../autoscreen-data
+uv run autoscreen screen --route LECTURER_PREP --input $D --register $D/applicants.xlsx --out $D/runs/lp1
+uv run autoscreen screen --route INTERNAL_REPLACEMENT --input $D --register $D/applicants.xlsx --out $D/runs/ir1
+```
+
+`D` is a shortcut for the data folder. Set it again if you open a new terminal. For a later run, use new folder names, such as `lp2` and `ir2`.
+
+Allow about 20 seconds per page: 100 pages take a little over half an hour. Keep the computer awake. If the run stops, give the same command again and it continues from the pages already read.
+
+**4. Check the counts printed at the end.**
+
+| Line | What to look for |
+|---|---|
+| `applicants`, `files` | They match what you put in the folder |
+| `readings of a page that failed` | Should be 0. Otherwise, the affected pages are listed on the `Issues` sheet, and a person must read them |
+| `required documents missing` | See `checklist.csv`. The document may be missing, or not recognized |
+
+**5. Open `screening_summary.xlsx`** in the run folder and review it as described in [section 5](#5-read-the-results).
+
+**6. Score each run** against values that a person read from the documents, as described in [section 6](#6-check-the-accuracy):
+
+```
+uv run autoscreen evaluate --run $D/runs/lp1 --truth <your file>.csv
+```
+
+**7. Protect the results.** The run folders and `.cache/` now hold real applicant data. See [section 8](#8-protect-applicant-data).
 
 ## 5. Read the results
 
