@@ -62,7 +62,7 @@ One file per edition in `config/reference/rankings/`, written by `autoscreen imp
 
 - **Name.** Names must be equal after removing case, accents, punctuation, bracketed text and a leading "the". A similar name is often another institution or a campus abroad, so it does not count. Arabic names are not in the workbook.
 - **Country** must match as well (`country_must_match`), because institutions in different countries share names. If the country is not `HIGH`, the result is `UNKNOWN`.
-- **Year.** The QS edition named 2020 came out in June 2019, and the announcement says "in the year of graduation". `edition_by` says which edition counts: `named` for that year, `released` in it, or both. The default is both, and they must agree; if they differ, the result is `UNKNOWN` (open question 13).
+- **Year.** The QS edition named 2020 came out in June 2019, and the announcement says "in the year of graduation". `edition_by` says which edition counts: `named` for that year, `released` in it, or both. The project owner chose `named` on 28 December 2026: QS 2020 for a 2020 graduate. With both, they must agree, otherwise the result is `UNKNOWN`.
 - **Limit.** Half of the number of institutions the edition ranks. A band passes when its worst position is within the limit, fails when its best position is outside it, and is `UNKNOWN` when it crosses the limit.
 - **Which rankings.** Any one of QS, THE and Shanghai is enough to pass. A `FAIL` needs all three, so with QS alone a low rank gives `UNKNOWN`.
 

@@ -547,7 +547,7 @@ def test_ranking_editions_named_for_and_released_in_the_year() -> None:
         out = apply(changed, Case(facts, tables))
         return out.status, out.reason
 
-    assert rule.params["edition_by"] == ["named", "released"]
+    assert rule.params["edition_by"] == ["named"]  # decided by the project owner
     assert got(["named", "released"], "400", "450")[0] is PASS
     status, reason = got(["named", "released"], "490", "510")
     assert status is UNKNOWN and "QS 2020 rank 490 of 1000; QS 2021 rank 510 of 1000" in reason

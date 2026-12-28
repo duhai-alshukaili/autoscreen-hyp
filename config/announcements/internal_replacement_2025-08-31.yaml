@@ -89,7 +89,7 @@ rules:
       levels: [BACHELOR, MASTER]
       rankings: [QS, THE, Shanghai]  # any one is enough; open question 8
       top_share: "0.5"
-      edition_by: [named, released]  # both must agree; open question 13
+      edition_by: [named]  # QS 2020 for a 2020 graduate. Project owner, 28 December 2026
       country_must_match: true
   - id: IR-RANK-AP
     title: Institutions in the top half of a world ranking
@@ -100,7 +100,7 @@ rules:
       levels: [BACHELOR, MASTER, PHD]
       rankings: [QS, THE, Shanghai]  # any one is enough; open question 8
       top_share: "0.5"
-      edition_by: [named, released]  # both must agree; open question 13
+      edition_by: [named]  # QS 2020 for a 2020 graduate. Project owner, 28 December 2026
       country_must_match: true
   - id: IR-FIELD
     title: Degrees in one field, or in fields taught at the branch

@@ -1,7 +1,8 @@
-# Printed forms of a country or nationality. Listed are Oman, the six countries of
-# english_exempt_countries.yaml, and the countries in gpa_scales.yaml. Any other country stays
-# unmapped, so a rule that depends on it gives UNKNOWN. Forms compare without case, diacritics and
-# alef forms.
+# Printed forms of a country or nationality. Listed are Oman, the countries of
+# english_exempt_countries.yaml and gpa_scales.yaml, and the countries in the QS rankings. Any
+# other country stays unmapped, so a rule that depends on it gives UNKNOWN. Codes: ISO 3166. Forms
+# compare without case, diacritics and alef forms. "Northern Cyprus" has no ISO code and is left
+# out.
 countries:
   - {code: OM, code3: OMN, forms: [Oman, Omani, Sultanate of Oman, OM, OMN, عمان, عماني, عمانية, سلطنة عمان]}
   - {code: GB, code3: GBR, forms: [United Kingdom, UK, U.K., Great Britain, England, Scotland, Wales, Northern Ireland, British, GBR, المملكة المتحدة, بريطانيا]}
@@ -14,3 +15,99 @@ countries:
   - {code: IN, code3: IND, forms: [India, Indian, IND, الهند]}
   - {code: EG, code3: EGY, forms: [Egypt, Arab Republic of Egypt, Egyptian, EGY, مصر, جمهورية مصر العربية]}
   - {code: JO, code3: JOR, forms: [Jordan, Hashemite Kingdom of Jordan, Jordanian, JOR, الأردن, المملكة الأردنية الهاشمية]}
+  - {code: AR, code3: ARG, forms: [Argentina]}
+  - {code: AM, code3: ARM, forms: [Armenia]}
+  - {code: AT, code3: AUT, forms: [Austria]}
+  - {code: AZ, code3: AZE, forms: [Azerbaijan]}
+  - {code: BH, code3: BHR, forms: [Bahrain, Kingdom of Bahrain, البحرين]}
+  - {code: BD, code3: BGD, forms: [Bangladesh]}
+  - {code: BY, code3: BLR, forms: [Belarus]}
+  - {code: BE, code3: BEL, forms: [Belgium]}
+  - {code: BO, code3: BOL, forms: [Bolivia]}
+  - {code: BA, code3: BIH, forms: [Bosnia and Herzegovina]}
+  - {code: BR, code3: BRA, forms: [Brazil]}
+  - {code: BN, code3: BRN, forms: [Brunei, Brunei Darussalam]}
+  - {code: BG, code3: BGR, forms: [Bulgaria]}
+  - {code: CL, code3: CHL, forms: [Chile]}
+  - {code: CN, code3: CHN, forms: [China, China (Mainland), People's Republic of China]}
+  - {code: CO, code3: COL, forms: [Colombia]}
+  - {code: CR, code3: CRI, forms: [Costa Rica]}
+  - {code: HR, code3: HRV, forms: [Croatia]}
+  - {code: CU, code3: CUB, forms: [Cuba]}
+  - {code: CY, code3: CYP, forms: [Cyprus]}
+  - {code: CZ, code3: CZE, forms: [Czech Republic, Czechia]}
+  - {code: DK, code3: DNK, forms: [Denmark]}
+  - {code: DO, code3: DOM, forms: [Dominican Republic]}
+  - {code: EC, code3: ECU, forms: [Ecuador]}
+  - {code: EE, code3: EST, forms: [Estonia]}
+  - {code: ET, code3: ETH, forms: [Ethiopia]}
+  - {code: FI, code3: FIN, forms: [Finland]}
+  - {code: FR, code3: FRA, forms: [France, فرنسا]}
+  - {code: GE, code3: GEO, forms: [Georgia]}
+  - {code: DE, code3: DEU, forms: [Germany, ألمانيا]}
+  - {code: GH, code3: GHA, forms: [Ghana]}
+  - {code: GR, code3: GRC, forms: [Greece]}
+  - {code: GT, code3: GTM, forms: [Guatemala]}
+  - {code: HN, code3: HND, forms: [Honduras]}
+  - {code: HK, code3: HKG, forms: [Hong Kong, Hong Kong SAR]}
+  - {code: HU, code3: HUN, forms: [Hungary]}
+  - {code: IS, code3: ISL, forms: [Iceland]}
+  - {code: ID, code3: IDN, forms: [Indonesia]}
+  - {code: IR, code3: IRN, forms: [Iran, Islamic Republic of Iran]}
+  - {code: IQ, code3: IRQ, forms: [Iraq, العراق]}
+  - {code: IL, code3: ISR, forms: [Israel]}
+  - {code: IT, code3: ITA, forms: [Italy]}
+  - {code: JP, code3: JPN, forms: [Japan]}
+  - {code: KZ, code3: KAZ, forms: [Kazakhstan]}
+  - {code: KE, code3: KEN, forms: [Kenya]}
+  - {code: KW, code3: KWT, forms: [Kuwait, State of Kuwait, الكويت]}
+  - {code: KG, code3: KGZ, forms: [Kyrgyzstan]}
+  - {code: LV, code3: LVA, forms: [Latvia]}
+  - {code: LB, code3: LBN, forms: [Lebanon, لبنان]}
+  - {code: LY, code3: LBY, forms: [Libya, ليبيا]}
+  - {code: LT, code3: LTU, forms: [Lithuania]}
+  - {code: LU, code3: LUX, forms: [Luxembourg]}
+  - {code: MO, code3: MAC, forms: [Macau, Macao, Macau SAR]}
+  - {code: MT, code3: MLT, forms: [Malta]}
+  - {code: MX, code3: MEX, forms: [Mexico]}
+  - {code: MA, code3: MAR, forms: [Morocco, Kingdom of Morocco, المغرب]}
+  - {code: NL, code3: NLD, forms: [Netherlands, The Netherlands]}
+  - {code: NG, code3: NGA, forms: [Nigeria]}
+  - {code: "NO", code3: NOR, forms: [Norway]}
+  - {code: PK, code3: PAK, forms: [Pakistan, باكستان]}
+  - {code: PS, code3: PSE, forms: [Palestine, فلسطين]}
+  - {code: PA, code3: PAN, forms: [Panama]}
+  - {code: PY, code3: PRY, forms: [Paraguay]}
+  - {code: PE, code3: PER, forms: [Peru]}
+  - {code: PH, code3: PHL, forms: [Philippines]}
+  - {code: PL, code3: POL, forms: [Poland]}
+  - {code: PT, code3: PRT, forms: [Portugal]}
+  - {code: PR, code3: PRI, forms: [Puerto Rico]}
+  - {code: QA, code3: QAT, forms: [Qatar, State of Qatar, قطر]}
+  - {code: RO, code3: ROU, forms: [Romania]}
+  - {code: RU, code3: RUS, forms: [Russia, Russian Federation]}
+  - {code: SA, code3: SAU, forms: [Saudi Arabia, Kingdom of Saudi Arabia, السعودية, المملكة العربية السعودية]}
+  - {code: RS, code3: SRB, forms: [Serbia]}
+  - {code: SG, code3: SGP, forms: [Singapore]}
+  - {code: SK, code3: SVK, forms: [Slovakia]}
+  - {code: SI, code3: SVN, forms: [Slovenia]}
+  - {code: ZA, code3: ZAF, forms: [South Africa]}
+  - {code: KR, code3: KOR, forms: [South Korea, Republic of Korea]}
+  - {code: ES, code3: ESP, forms: [Spain]}
+  - {code: LK, code3: LKA, forms: [Sri Lanka]}
+  - {code: SD, code3: SDN, forms: [Sudan, السودان]}
+  - {code: SE, code3: SWE, forms: [Sweden]}
+  - {code: CH, code3: CHE, forms: [Switzerland]}
+  - {code: SY, code3: SYR, forms: [Syria, Syrian Arab Republic, سوريا]}
+  - {code: TW, code3: TWN, forms: [Taiwan]}
+  - {code: TZ, code3: TZA, forms: [Tanzania]}
+  - {code: TH, code3: THA, forms: [Thailand]}
+  - {code: TN, code3: TUN, forms: [Tunisia, تونس]}
+  - {code: TR, code3: TUR, forms: [Turkey, Türkiye, تركيا]}
+  - {code: UG, code3: UGA, forms: [Uganda]}
+  - {code: UA, code3: UKR, forms: [Ukraine]}
+  - {code: AE, code3: ARE, forms: [United Arab Emirates, UAE, U.A.E., الإمارات, الإمارات العربية المتحدة]}
+  - {code: UY, code3: URY, forms: [Uruguay]}
+  - {code: UZ, code3: UZB, forms: [Uzbekistan]}
+  - {code: VE, code3: VEN, forms: [Venezuela]}
+  - {code: VN, code3: VNM, forms: [Vietnam, Viet Nam]}
